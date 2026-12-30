@@ -1,5 +1,7 @@
 # Session Deck Beta 4 · Discovery and migration
 
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
+
 **Settings → Discovery & import** shows detected apps, instruments, plug-in candidates, libraries, storage, FM-1 and previous public installations. Choose Skip / open Home to bypass setup. To import later, choose Import on next start and restart normally. Import is optional and replaces the active destination as a whole. Keep independent backups.
 
 ## First launch and local discovery

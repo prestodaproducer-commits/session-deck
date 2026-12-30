@@ -12,3 +12,10 @@ If validation fails, leave the previous verified download in place. If a publish
 
 
 Keep the per-user desktop name **Return to Session Deck** for every edition. Compile src/ReturnShortcut.cs into both setup and the launcher. Cover upgrade from all prior install paths in tests. Version only Start menu entries. Check foreign shortcuts, repeated creation, repair and removal in a temporary profile.
+
+
+## Documentation and community
+
+For each authorized release, synchronize the release receipt, download and verification links, version, history, README, release description, manuals, website and pinned welcome. Include Home, DAWs, standalone instruments, plug-ins, FM-1, Install Center, Sample Lab and desktop return. Label capture editions. Prepare the general announcement and a separate version-specific note. Keep historical links intact and never replace release files for promotional edits.
+
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.

@@ -1,6 +1,8 @@
-![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
+![Session Deck • Home, plug-in discovery, FM-1 setup and Sample Lab • Black Eclipse Software LLC](https://prestodaproducer-commits.github.io/assets/branding/session-deck-readme.jpg)
 
 # Build the community edition
+
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
 [Build, test, rebrand and package from a clean checkout](../BUILD.md)
 

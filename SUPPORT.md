@@ -1,5 +1,7 @@
 # Session Deck support
 
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
+
 [Help center](https://prestodaproducer-commits.github.io/support.html) · [Manual](https://prestodaproducer-commits.github.io/manual.html) · [Known issues](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Suggest a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [Community questions](https://github.com/prestodaproducer-commits/session-deck/discussions/categories/help-and-troubleshooting) · [All discussions](https://github.com/prestodaproducer-commits/session-deck/discussions)
 
 ## Start with the symptom

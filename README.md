@@ -1,4 +1,4 @@
-![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
+![Session Deck • Home, plug-in discovery, FM-1 setup and Sample Lab • Black Eclipse Software LLC](https://prestodaproducer-commits.github.io/assets/branding/session-deck-readme.jpg)
 
 # Session Deck · Beta 4
 
@@ -8,7 +8,22 @@
 > **[Session Deck community welcome](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
 > Start with the pinned announcement for first steps, beta limits and community guidelines.
 
-Session Deck is a free, open-source music production interface designed for Steam Deck running Windows, featuring integrated Sample Lab and customizable application management infrastructure.
+Session Deck is a free, open-source, unified music production interface designed for Steam Deck running Windows 11.
+
+**All-in-one production for on the go — DAWs, Standalone, VSTs, FM-1, and more!**
+
+Open an installed DAW from Home, or choose a standalone instrument in Instrument Mode. Pin a project, arrange windows in Workspace and switch to Windows with Desktop Mode. Use **Return to Session Deck** to come back.
+
+- **Installation Center** • Browse Install Center for publisher links, locate a trusted program and refresh discovery.
+- **Plug-ins** • Add search folders for VST2, VST3 and CLAP candidates. Load them in a compatible host.
+- **FM-1** • Select a matching runtime and authorized firmware. Native Mode offers touchscreen keys for supported combinations. Classic Mode uses the external emulator.
+- **Integrated Sample Lab** • Preview, record, edit, chop and warp audio. Map slices to pads, create kits and export your work.
+
+Keep your own DAW. Windows, third-party apps, plug-ins, runtimes and firmware are separate. Discovery cannot guarantee compatibility.
+
+[Download and verify](https://prestodaproducer-commits.github.io/install.html#download) · [Tour the workspaces](https://prestodaproducer-commits.github.io/session-deck.html#screenshots) · [Read the manual](https://prestodaproducer-commits.github.io/manual.html)
+
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
 **New in Beta 4** · Optional first-run discovery finds supported music apps, plug-in candidates and verified FM-1 runtimes. Choose sample and firmware folders yourself. Import compatible settings, projects and the Library index from an earlier public beta with a recoverable backup.
 
@@ -44,9 +59,25 @@ Target hardware is Steam Deck LCD at 1280 × 800 with Windows 11 x64, working dr
 2. From [GitHub Releases](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.4), get the [official ZIP](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.4/Session-Deck-Beta-4.zip) and [SHA256SUMS.txt](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.4/SHA256SUMS.txt). Verify both the ZIP and extracted setup as described in [chapter F](https://prestodaproducer-commits.github.io/manual.html#install). **Unsigned installer.** Stop for mismatches, unknown publisher warnings or security concerns and contact support. Keep protections enabled.
 3. Read the [MIT transition](TRANSITION.md). Run the verified setup from Installer. Start Session Deck Beta 4 (Public) and open Sample Lab → Library → Library locations. Setup supplies the interface, local catalogs, support libraries, documents and shortcuts. Supply your own audio, hosts and licenses.
 
-The interface examples below were captured on Beta 1.
+## Inside Session Deck
 
-![Official Home showing navigation and shortcuts](https://prestodaproducer-commits.github.io/assets/session-deck-home.png)
+These cropped views show the launcher on Steam Deck running Beta 1. Installed products vary. No hardware qualification or firmware execution is implied.
+
+![DAW Mode on Steam Deck](https://prestodaproducer-commits.github.io/assets/deck-daws.jpg)
+
+![Standalone selection on Steam Deck](https://prestodaproducer-commits.github.io/assets/deck-standalone.jpg)
+
+![FM-1 package list on Steam Deck](https://prestodaproducer-commits.github.io/assets/deck-fm1.jpg)
+
+Beta 4 on Windows shows the distinction between a standalone program and candidates for a host.
+
+![Instrument Mode showing VST3 and CLAP candidates](https://prestodaproducer-commits.github.io/assets/session-deck-formats.png)
+
+![Install Center showing location, launch and refresh controls](https://prestodaproducer-commits.github.io/assets/session-deck-installed.png)
+
+[Explore Home, Workspace, Desktop Mode and Sample Lab](https://prestodaproducer-commits.github.io/session-deck.html#screenshots)
+
+Sample Lab in a Beta 1 Windows test session
 
 ![Integrated Sample Lab with a synthetic percussion example](https://prestodaproducer-commits.github.io/assets/session-deck-chop.png)
 

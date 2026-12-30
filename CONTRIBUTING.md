@@ -1,5 +1,7 @@
 # Contribute to Session Deck
 
+**[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
+
 Start with [Issues](https://github.com/prestodaproducer-commits/session-deck/issues). Search for the problem, provide reproducible steps for fixes, or describe a user benefit and alternatives for a proposal. Use [private reporting](SECURITY.md) for vulnerabilities.
 
 1. Fork [the project](https://github.com/prestodaproducer-commits/session-deck). In PowerShell run **git clone https://github.com/YOUR-ACCOUNT/session-deck.git**, **cd session-deck**, then **git switch -c fix/library-focus** using your own branch name.
