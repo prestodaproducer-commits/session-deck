@@ -1,0 +1,31 @@
+name: Create missing project labels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/labels.yml']
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  labels:
+    if: github.repository == 'prestodaproducer-commits/session-deck'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Add missing labels without overwriting existing labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing=$(gh label list --limit 200 --json name --jq '.[].name')
+          for label in bug enhancement documentation installation interface sample-lab audio midi controller compatibility performance regression modding needs-reproduction confirmed known-issue good-first-issue help-wanted security; do
+            if ! grep -Fqx "$label" <<< "$existing"; then
+              case "$label" in
+                regression|security|known-issue) color=b62324 ;;
+                needs-reproduction|confirmed) color=b15a12 ;;
+                good-first-issue|help-wanted) color=067761 ;;
+                *) color=275c96 ;;
+              esac
+              gh label create "$label" --color "$color"
+            fi
+          done

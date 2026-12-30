@@ -1,0 +1,52 @@
+name: Request a feature
+description: Suggest an improvement.
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: This form is public. Never include credentials, license keys, personal
+      details, private samples, sensitive projects, paths or configuration secrets.
+      Report vulnerabilities privately using SECURITY.md.
+- type: textarea
+  id: field-0
+  attributes:
+    label: Requested feature
+  validations:
+    required: true
+- type: textarea
+  id: field-1
+  attributes:
+    label: Problem to solve
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: Proposed behavior
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: User benefit
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: Applicable workspace
+  validations:
+    required: false
+- type: textarea
+  id: field-5
+  attributes:
+    label: Alternatives considered
+  validations:
+    required: false
+- type: textarea
+  id: field-6
+  attributes:
+    label: Additional context
+  validations:
+    required: false

@@ -1,0 +1,9 @@
+# Session Deck is now MIT licensed
+
+Black Eclipse Software LLC makes the eligible first-party software for Session Deck 1.1.0-beta.1 and integrated Sample Lab available under the [MIT License](https://prestodaproducer-commits.github.io/LICENSE.txt). This announcement supersedes the original proprietary evaluation terms for that software, including eligible code in the December 30, 2026 official binaries. The historical installer, bundled guide and license still show the original terms. The ZIP and its SHA-256 remain unchanged. No reinstall is needed.
+
+The first public source edition, **1.1.0-beta.1-source.1**, derives from the frozen application tag v1.1.0-beta.1 at 937ad26260012aa4d4e13a477a2259a5cbdd3def and public setup revision 2. It covers the launcher, integrated Sample Lab, first-party build, setup and test code, community build documentation and neutral badge. The source edition followed the original release. It does not expose private repository history.
+
+MIT allows use, modification, commercial and noncommercial redistribution of source or binaries, forks, sublicensing and sale. Include the copyright and permission notice in copies or substantial portions. You may keep changes private. No individual approval or royalties are required. Black Eclipse Software LLC retains its copyright. Contributors retain theirs and submit their contributions under MIT.
+
+Official visual assets and publisher marks remain reserved under the [branding policy](https://prestodaproducer-commits.github.io/branding.html). Third-party libraries retain their original licenses. Catalog references convey no rights in vendor products. Use neutral artwork for independently distributed packages. Link to the [official download page](https://prestodaproducer-commits.github.io/install.html) for the preserved branded release.
