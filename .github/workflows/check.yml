@@ -14,3 +14,4 @@ jobs:
         run: |
           ./build/Build.ps1
           ./tests/Smoke.ps1
+          ./build/Package.ps1

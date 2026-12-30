@@ -1,4 +1,8 @@
+![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
+
 # Build the community edition
+
+[Build, test, rebrand and package from a clean checkout](../BUILD.md)
 
 ### What you are building
 

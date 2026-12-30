@@ -161,7 +161,17 @@ namespace Sonus {
       evidence.Add("PASS PCM metadata, 120 BPM, transient and silence boundaries, crop/reverse, warp length, pitch, fades, channel conversion, WAV round trip, preserved history and cancellation.");
       evidence.Add("PASS batch crop-bounded WAV slices, source manifest, no overwrite and mid-export cancellation without publishing partial results.");
 
+      string firstRun=Path.Combine(root,"preferences.json");
+      var defaults=Core.Load(firstRun);
+      Check(defaults.KeyboardShortcut=="LeftStick" && defaults.Favorites.Count==0,"clean preferences");
+      defaults.ReduceMotion=!defaults.ReduceMotion;
+      Core.Save(defaults,firstRun);
+      Check(Core.Load(firstRun).ReduceMotion==defaults.ReduceMotion,"first preference save");
       var index=new LibraryIndex(Path.Combine(root,"library.sqlite"));
+      Check(index.Locations().Length==0 && index.Collections().Length==0,"empty library");
+      int initialCount;
+      Check(index.Search(new LibraryQuery(),0,1,out initialCount).Length==0 && initialCount==0,"empty search");
+      evidence.Add("PASS new preferences, setting persistence and empty Sample Lab database.");
       var location=LibraryLocation.From(sources);location.Exclusions="Skip";location.Pinned=true;index.Put(location);
       var excluded=Directory.CreateDirectory(Path.Combine(sources,"Skip"));
       File.Copy(path,Path.Combine(excluded.FullName,"excluded.wav"));

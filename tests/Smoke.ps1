@@ -6,7 +6,10 @@ foreach($test in 'handheld','sample-lab'){
     $report=Join-Path $scratch.FullName "$test.txt"
     $process=Start-Process -FilePath $exe -ArgumentList "--test-$test ""$report""" -WindowStyle Hidden -PassThru -Wait
     if($process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $report) -or (Get-Item -LiteralPath $report).Length -eq 0){throw "$test failed. Inspect $scratch"}
-    Write-Output "PASS $test"
+    if($test -eq 'sample-lab'){
+        if(!(Select-String -LiteralPath $report -SimpleMatch 'PASS new preferences')){throw 'Missing first-run test'}
+        Write-Output "PASS sample-lab including fresh preferences and empty SQLite library"
+    }else{Write-Output "PASS $test"}
 }
 $setup=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes("$out\Unofficial-Setup.exe"))
 $paths=$setup.GetType('Setup').GetField('Files','Static,NonPublic').GetValue($null)
@@ -18,5 +21,3 @@ for($i=0;$i -lt $paths.Count;$i++){
     }finally{$stream.Dispose()}
 }
 Write-Output 'PASS 15 community installer resources. Setup was not run.'
-
-

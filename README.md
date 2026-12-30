@@ -1,8 +1,12 @@
-![Official Session Deck logo](https://prestodaproducer-commits.github.io/assets/session-deck-waveform.png)
+![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
 
 # Session Deck · Beta 1
 
 **1.1.0-beta.1 · Free public beta · [MIT](LICENSE) · Black Eclipse Software LLC**
+
+> [!TIP]
+> **[Welcome to Session Deck Beta 1](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
+> Start with the pinned announcement for the download, first steps in Sample Lab, beta limits and community guidelines.
 
 Session Deck is a free, open-source music production interface designed for Steam Deck running Windows, featuring integrated Sample Lab and customizable application management infrastructure.
 
@@ -47,9 +51,9 @@ Start from a clean checkout on Windows 11 x64 with PowerShell 7. From the reposi
 .\tests\Smoke.ps1
 ```
 
-Use out/build/DeckMod.exe for local testing. The optional out/Unofficial-Setup.exe uses a distinct folder and shortcuts. This is a sanitized source snapshot derived from the frozen release and public setup revision 2. Community branding, isolated catalog selection, help and installer identity differ. No official executable is rebuilt by obtaining this source.
+Run **.\build\Package.ps1** after the tests to generate the portable ZIP, unsigned setup and SHA256SUMS.txt in **out/dist**. Use out/build/DeckMod.exe for local testing. The optional out/Unofficial-Setup.exe uses a distinct folder and shortcuts. This is a sanitized source snapshot derived from the frozen release and public setup revision 2. Community branding, isolated catalog selection, help and installer identity differ. No official executable is rebuilt by obtaining this source.
 
-[Build and debug](docs/DEVELOPMENT.md) · [Modding examples](docs/MODDING.md) · [Branding](BRANDING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Build and package](BUILD.md) · [Build and debug](docs/DEVELOPMENT.md) · [Modding examples](docs/MODDING.md) · [Branding](BRANDING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Qualification and community
 

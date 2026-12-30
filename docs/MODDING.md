@@ -1,4 +1,8 @@
+![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
+
 # Modify the interface and Sample Lab
+
+[Build, test, rebrand and package from a clean checkout](../BUILD.md)
 
 ### Follow a launch from the first click
 
@@ -34,6 +38,6 @@ Follow RecordPage.cs, LabCapture.cs and TakeRecovery.cs for capture and recovery
 
 ### Share a change or return to the official release
 
-Run both commands in O. Check the diff, remove personal paths and use original test material. Submit a focused patch through the contribution route, with reproduction steps and test scope. MIT permits commercial and noncommercial forks, closed modifications and redistributed builds. Include the copyright and MIT permission notice with copies or substantial portions. Retain all applicable third-party notices. Keep official artwork separate and identify the independent publisher. Ship only intended outputs, never the entire working folder or caches.
+Run **.\build\Build.ps1** and **.\tests\Smoke.ps1**. Check the diff, remove personal paths and use original test material. Submit a focused patch through the contribution route, with reproduction steps and test scope. MIT permits commercial and noncommercial forks, closed modifications and redistributed builds. Include the copyright and MIT permission notice with copies or substantial portions. Retain all applicable third-party notices. Keep official artwork separate and identify the independent publisher. Ship only intended outputs, never the entire working folder or caches.
 
-To return, save projects separately and exit the mod. If installed, remove it with its matching unofficial setup. Preserve its Data directory. Start the official shortcut or reinstall using F. Restore only a verified, compatible official backup as described in J. Avoid overwriting official settings with fork data.
+To return, save projects separately and exit the mod. If installed, remove it with its matching unofficial setup. Preserve its Data directory. Start the official shortcut or reinstall using [chapter F](https://prestodaproducer-commits.github.io/manual.html#install). Restore only a verified, compatible official backup as described in [chapter J](https://prestodaproducer-commits.github.io/manual.html#repair). Avoid overwriting official settings with fork data.

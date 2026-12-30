@@ -1,6 +1,15 @@
 # Session Deck changelog
 
-## Unreleased\n\nNo subsequent application release announced.\n\n## Open-source transition · 1.1.0-beta.1-source.1 · After the original release
+## Unreleased
+
+No subsequent application release announced.
+
+## Community and documentation
+
+- **Community** · Opened six discussion categories and pinned the [Beta 1 welcome announcement](https://github.com/prestodaproducer-commits/session-deck/discussions/1). Added a clean preferences and empty library check, community ZIP packaging and SHA-256 generation.
+- **Branding** · Published the approved Session Deck Amber Showcase across the website and guides. The original Beta 1 download is unchanged.
+
+## Open-source transition · 1.1.0-beta.1-source.1 · After the original release
 
 - **Documentation** · Expanded the guide from app setup to Windows prerequisites, verified backups, recovery and a ten-workspace Sample Lab walkthrough. Added printable and offline editions, support forms and the product page.
 - **Modding** · Prepared an independent snapshot, community build instructions and regression checks. Eligible first-party software now uses MIT, superseding the earlier evaluation terms for that code. Reserved artwork stays separate. No change to Beta 1 binaries.
