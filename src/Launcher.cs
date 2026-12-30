@@ -32,6 +32,7 @@ namespace Sonus {
               return 0;
             case "--audio-stream": File.WriteAllText(args[1], Audio.StreamTest(16)); return 0;
             case "--test-handheld":
+              ConsoleButton.CheckFirmwareNotes();
               if(!TouchKeyboard.IsTouch(0xff515781L)||TouchKeyboard.IsTouch(0xff515701L)||TouchKeyboard.IsTouch(0)||
                 !Launcher.KeyboardChordDown(0x4040,0x0040,"LeftStick") ||
                 !Launcher.KeyboardChordDown(0x4080,0x0080,"RightStick") ||
@@ -42,7 +43,7 @@ namespace Sonus {
                 Core.Json.Deserialize<Preferences>("{}").KeyboardShortcut!="LeftStick" ||
                 Core.Json.Deserialize<Preferences>(Core.Json.Serialize(new Preferences {KeyboardShortcut="Off"})).KeyboardShortcut!="Off")
                 throw new InvalidOperationException("Touch origin, keyboard shortcut, or preference test failed.");
-              File.WriteAllText(args[1],"PASS touch-origin classification, chord edge and disabled behavior, old preferences and persistence serialization.");
+              File.WriteAllText(args[1],"PASS single-press firmware notes, touch-origin classification, chord edge and disabled behavior, old preferences and persistence serialization.");
               return 0;
             case "--test-sample-lab":SampleValidation.Run(args[1]);return 0;
             case "--test-wave":

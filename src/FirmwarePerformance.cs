@@ -49,11 +49,7 @@ namespace Sonus {
           button.Dock=DockStyle.Fill;
           button.Margin=new Padding(2);
           button.AccessibleName=titles[selected];
-          if(playable) {
-            button.MouseDown+=(s,e)=>{if(e.Button==MouseButtons.Left)PlayTouch(key,true);};
-            button.MouseUp+=(s,e)=>PlayTouch(key,false);
-            button.MouseCaptureChanged+=(s,e)=>{if(!button.Capture)PlayTouch(key,false);};
-          }
+          if(playable)button.BindFirmwareNote(down=>PlayTouch(key,down));
           row.Controls.Add(button,i,0);
         }
         performance.Controls.Add(row,0,index);

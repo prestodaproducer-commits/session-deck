@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-No subsequent application release announced.
+- **Fixed in source** · Native FM-1 performance keys now start on first contact and release when the last finger lifts. Rapid repeated mouse presses and canceled touches are handled separately. This change is outside the original Beta 1 ZIP. Classic Mode uses the external emulator’s own input handling.
 
 ## Community and documentation
 

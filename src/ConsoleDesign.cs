@@ -115,13 +115,60 @@ namespace Sonus {
     internal void PadEvent(int id,bool down){
       if(down?fingers.Add(id):fingers.Remove(id))PadContact?.Invoke(id,down);
     }
+    // A note is a gate, not a click. Use one down/up pair per key even
+    // when two fingers hold it. Keep the engine focused on first contact.
+    bool firmwareNote;
+    internal void BindFirmwareNote(Action<bool> play) {
+      firmwareNote=true;
+      PadContact=(id,down)=>{
+        if(fingers.Count!=(down?1:0))return;
+        pressed=down;Invalidate();play(down);
+      };
+      VisibleChanged+=(s,e)=>{if(!Visible)CancelContacts();};
+    }
+    void CancelContacts(){
+      foreach(int id in fingers.ToArray())PadEvent(id,false);
+    }
+    internal static void CheckFirmwareNotes(){
+      using(var a=new ConsoleButton())
+      using(var b=new ConsoleButton()){
+        string log="";
+        a.BindFirmwareNote(down=>log+=down?"A":"a");
+        b.BindFirmwareNote(down=>log+=down?"B":"b");
+        void Send(ConsoleButton button,int msg,int id=0){
+          var m=Message.Create(IntPtr.Zero,msg,new IntPtr(id),IntPtr.Zero);
+          button.WndProc(ref m);
+        }
+        Send(a,0x246,1);
+        if(log!="A")throw new InvalidOperationException("First contact did not start the note.");
+        Send(a,0x246,1);Send(a,0x246,2);Send(b,0x246,3);
+        Send(a,0x247,1);Send(b,0x24c,3);Send(a,0x247,2);
+        Send(a,0x246,1);Send(a,0x245,unchecked((int)0x80000001));
+        Send(a,0x201);Send(a,0x202);Send(a,0x203);Send(a,0x215);
+        if(log!="ABbaAaAaAa")throw new InvalidOperationException("Firmware key sequence: "+log);
+      }
+    }
     protected override void WndProc(ref Message msg) {
+      if(firmwareNote){
+        // Accept the activating press. Handle promoted touch before the
+        // ordinary button's scroll/selection logic can consume it.
+        switch(msg.Msg){
+          case 0x21:msg.Result=new IntPtr(3);return; // MA_NOACTIVATE
+          case 0x201:case 0x203: // left down, including a fast second strike
+            if(IsHandleCreated)Capture=true;
+            PadEvent(-1,true);return;
+          case 0x202:case 0x215: // left up or capture lost
+            PadEvent(-1,false);
+            if(msg.Msg==0x202&&IsHandleCreated&&Capture)Capture=false;
+            return;
+        }
+      }
       if(PadContact!=null){
         int id=(int)(msg.WParam.ToInt64()&65535);
-        if(msg.Msg==0x246){Focus();PadEvent(id,true);return;}
+        if(msg.Msg==0x246){if(!firmwareNote)Focus();PadEvent(id,true);return;}
         if(msg.Msg==0x247||msg.Msg==0x24c||(msg.Msg==0x245&&(msg.WParam.ToInt64()&0x80000000L)!=0)){PadEvent(id,false);return;}
         if(msg.Msg==0x245&&fingers.Contains(id))return;
-        if(msg.Msg==0x1f||msg.Msg==0x2){foreach(var key in new System.Collections.Generic.List<int>(fingers))PadEvent(key,false);}
+        if(msg.Msg==0x1f||msg.Msg==0x2)CancelContacts();
       }
       if(ContactDown!=null&&msg.Msg==0x0201)ContactDown();
       if(ContactUp!=null&&(msg.Msg==0x0202||msg.Msg==0x0215))ContactUp();
