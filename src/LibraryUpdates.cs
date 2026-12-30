@@ -52,15 +52,24 @@ namespace Sonus {
         try{
           string path=loc.Resolve();
           if(path==null||path.StartsWith(@"\\")||new DriveInfo(Path.GetPathRoot(path)).DriveType!=DriveType.Fixed||!Core.FolderAllowed(path))continue;
-          var w=new FileSystemWatcher(path){IncludeSubdirectories=loc.Recursive,NotifyFilter=NotifyFilters.DirectoryName|NotifyFilters.FileName|NotifyFilters.Size|NotifyFilters.LastWrite};
+          var w=new FileSystemWatcher(path){
+            IncludeSubdirectories=loc.Recursive,
+            NotifyFilter=NotifyFilters.DirectoryName | NotifyFilters.FileName |
+                         NotifyFilters.Size | NotifyFilters.LastWrite
+          };
           watchers.Add(w);
           bool Relevant(string file){
             if(!tools)return true;
             return new[]{".exe",".fwsc",".dll",".clap",".vst3"}.Contains(Path.GetExtension(file),StringComparer.OrdinalIgnoreCase);
           }
           FileSystemEventHandler hint=(s,e)=>{if(Relevant(e.FullPath))Notify(loc.Id,null,null);};
-          w.Created+=hint;w.Deleted+=hint;w.Changed+=hint;
-          w.Renamed+=(s,e)=>{if(Relevant(e.FullPath)||Relevant(e.OldFullPath))Notify(loc.Id,e.OldFullPath,e.FullPath);};
+          w.Created+=hint;
+          w.Deleted+=hint;
+          w.Changed+=hint;
+          w.Renamed+=(s,e)=>{
+            if(Relevant(e.FullPath)||Relevant(e.OldFullPath))
+              Notify(loc.Id,e.OldFullPath,e.FullPath);
+          };
           w.Error+=(s,e)=>Notify(loc.Id,null,null);
           w.EnableRaisingEvents=true;
         }catch(Exception e) when(e is IOException||e is UnauthorizedAccessException||e is ArgumentException||e is InvalidOperationException){}
@@ -68,15 +77,20 @@ namespace Sonus {
     }
     internal void Notify(string id,string before,string after){
       lock(gate){
-        last=DateTime.UtcNow;dirty.Add(id);
+        // Even when the rename queue fills, the next scan still checks this location.
+        last=DateTime.UtcNow;
+        dirty.Add(id);
         if(before!=null&&moves.Count<512)moves.Add(Tuple.Create(id,before,after));
       }
     }
     internal bool Ready {get{lock(gate)return dirty.Count!=0&&(DateTime.UtcNow-last).TotalSeconds>=2;}}
     internal string[] Drain(out Tuple<string,string,string>[] renames){
       lock(gate){
-        renames=moves.ToArray();moves.Clear();
-        var paths=dirty.ToArray();dirty.Clear();return paths;
+        renames=moves.ToArray();
+        moves.Clear();
+        var paths=dirty.ToArray();
+        dirty.Clear();
+        return paths;
       }
     }
     public void Dispose(){foreach(var w in watchers)w.Dispose();watchers.Clear();}

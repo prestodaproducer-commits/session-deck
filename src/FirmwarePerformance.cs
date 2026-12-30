@@ -27,7 +27,7 @@ namespace Sonus {
         for(int i=0;i<4;i++)performance.RowStyles.Add(new RowStyle(SizeType.Percent,i==3?34:22));
         AddRow(0,new[]{"Sound −","Sound +","Track −","Track +","Select −","Select +","Octave −","Octave +"},
           new[]{Keys.Down,Keys.Up,Keys.Oemcomma,Keys.OemPeriod,Keys.Left,Keys.Right,Keys.Z,Keys.X},false);
-        AddRow(1,new[]{"Edit","Envelope","LFO","Effects","Scale","Song","Instrument Home","Save"}, 
+        AddRow(1,new[]{"Edit","Envelope","LFO","Effects","Scale","Song","Instrument Home","Save"},
           new[]{Keys.D5,Keys.D3,Keys.D4,Keys.D1,Keys.D2,Keys.D6,Keys.D7,Keys.D8},false);
         AddRow(2,new[]{"Arpeggiator","Sequencer","Play / stop","Firmware record"},
           new[]{Keys.D9,Keys.D0,Keys.Space,Keys.None},false);

@@ -12,7 +12,7 @@ using System.Windows.Forms;
 using System.Drawing;
 
 namespace Sonus {
-  // Only called before constructing the launcher, under the destination launch mutex.
+  // Startup holds the destination launch mutex during recovery and import.
   internal static class Migration {
     internal static bool FirstRun;
     internal static string Result="";
@@ -74,7 +74,8 @@ namespace Sonus {
         store.Run("PRAGMA trusted_schema=OFF");
         Check(store.Scalar("PRAGMA user_version")=="1"&&store.Scalar("PRAGMA integrity_check")=="ok"&&store.Rows("PRAGMA foreign_key_check").Count==0,"Unsupported or damaged Sample Lab database.");
         Check(store.Scalar("SELECT count(*) FROM sqlite_master WHERE type IN ('trigger','view')")=="0","Unsupported database extensions.");
-        // Compare the actual column contract, not just a version flag.
+        // A database can declare the expected schema version but have different
+        // columns. Compare its tables with a fresh index before updating paths.
         string model=dest+"."+Guid.NewGuid().ToString("N")+".schema-check";
         new LibraryIndex(model).Locations();
         using(var expected=new LibrarySql(model,true)){
@@ -146,8 +147,12 @@ namespace Sonus {
         string pending=Path.Combine(job,"pending"),old=Path.Combine(job,"Data"),dest=Path.Combine(root,"Data");
         if(!File.Exists(pending))continue;
         Plain(pending);
-        // A rename either committed the whole validated folder or left no destination.
-        if(!Directory.Exists(dest)&&Directory.Exists(old)){Plain(old);Directory.Move(old,dest);}
+        // The pending marker survives a crash on either side of the final rename.
+        // Restore the backup only when the destination Data directory is absent.
+        if(!Directory.Exists(dest)&&Directory.Exists(old)){
+          Plain(old);
+          Directory.Move(old,dest);
+        }
         File.Move(pending,Path.Combine(job,"recovered"));
         Result="Interrupted import checked. Review MigrationBackups before retrying.";
       }
@@ -163,8 +168,12 @@ namespace Sonus {
         Recover(root);
         string from=Path.Combine(source,"Data"),dest=Path.Combine(root,"Data");
         if(Directory.Exists(dest))Plain(dest);
-        string job=Path.Combine(Vault(root),Guid.NewGuid().ToString("N")),stage=Path.Combine(job,"stage"),old=Path.Combine(job,"Data");
-        Directory.CreateDirectory(stage);Plain(stage);
+        // Stage on the destination volume so the swap can use directory renames.
+        string job=Path.Combine(Vault(root),Guid.NewGuid().ToString("N")),
+               stage=Path.Combine(job,"stage"),
+               old=Path.Combine(job,"Data");
+        Directory.CreateDirectory(stage);
+        Plain(stage);
         string pending=Path.Combine(job,"pending"),log=Path.Combine(job,"result.txt"),item="inventory";
         try{
           var files=Inventory(from).ToArray();
@@ -175,7 +184,8 @@ namespace Sonus {
             item=f.Substring(from.Length+1);
             if(Regex.IsMatch(item,@"(?i)\.(exe|com|msi|dll|ps1|vbs|bat|cmd|js|scr|lnk|url|tmp|partial|sqlite-(wal|shm|journal))$")){skipped++;continue;}
             if(count%10==0)progress?.Report("Validating "+(count+1)+" of "+files.Length+" · "+Path.GetFileName(f));
-            Copy(f,Path.Combine(stage,item),item,from,dest);count++;
+            Copy(f,Path.Combine(stage,item),item,from,dest);
+            count++;
           }
           Check(count>0,"No compatible data found.");
           item="destination";
@@ -189,7 +199,10 @@ namespace Sonus {
             if(Directory.Exists(old)&&!Directory.Exists(dest))Directory.Move(old,dest);
             throw;
           }
-          try{File.Move(pending,Path.Combine(job,"completed"));}catch(IOException){}catch(UnauthorizedAccessException){}
+          // The import has committed. Recover can reconcile a leftover marker.
+          try{
+            File.Move(pending,Path.Combine(job,"completed"));
+          }catch(IOException){}catch(UnauthorizedAccessException){}
           return "Imported "+count+" files from Beta "+n+" · "+skipped+" skipped. External media stays in place. Backup record: "+job;
         }catch(Exception error){
           string detail="Import failed at "+item+" · "+error.Message;

@@ -34,11 +34,21 @@ See [licenses](THIRD_PARTY_NOTICES.md) and [offline restore and debugging](docs/
 
 ## First run and empty library
 
-Smoke.ps1 starts the actual EXE in handheld, discovery and Sample Lab test modes. It saves a new preference, reloads it, checks a new empty SQLite library and runs synthetic scan, edit, recovery and export cases. It compares 15 setup resources without installing anything. Expect three PASS lines. Hardware-specific historical fixture modes such as --test-home need additional test assets and are outside this suite.
+A successful [Smoke.ps1](tests/Smoke.ps1) run prints five PASS lines. The first three run the compiled launcher. The last two check the installer payload and the shared desktop link.
+
+| Check | What it verifies |
+| --- | --- |
+| Handheld | Touch input, button chords, FM-1 note transitions and saved preferences |
+| Sample Lab | Fresh settings, an empty SQLite library, scanning, editing, recovery and export with synthetic data |
+| Discovery | Application and plug-in candidates, firmware headers, import, reconnection and rollback |
+| Installer | All 15 embedded resources match the build output |
+| Return shortcut | Both compiled copies replace a legacy link on a temporary desktop |
+
+The tests run without installing the app. The [shortcut check](tests/ReturnShortcut.ps1) uses Windows PowerShell and WScript.Shell. Keep interactive device and third-party tests separate. For example, `--test-home` can start a DAW and an FM-1 runtime.
 
 To open the interactive app, launch **out/build/DeckMod.exe** in your test profile. Keep its parent directory intact. The initial run uses the Preferences constructor in src/Core.cs. Saving writes out/Data/preferences.json. A minimal configuration example is an empty JSON object ({}). The supplied catalogs live in config. No configuration file is needed to start.
 
-**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. There is no earlier migration to import. Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
+**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. The optional [import from earlier public betas](docs/DISCOVERY.md#import-an-earlier-public-beta) validates the existing schema before replacing the destination data. Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
 
 ## Release and distribution
 

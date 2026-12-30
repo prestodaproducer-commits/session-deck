@@ -29,6 +29,7 @@ namespace Sonus {
       try{
         using(var f=new BinaryReader(new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))){
           if(f.ReadUInt16()!=0x5a4d)return null;
+          // e_lfanew points to the PE signature followed by the 20-byte COFF header.
           f.BaseStream.Position=60;
           int offset=f.ReadInt32();
           if(offset<64||offset>f.BaseStream.Length-24)return null;
@@ -40,7 +41,10 @@ namespace Sonus {
           if((flags&2)==0||((flags&0x2000)!=0)!=library||sections<1||optional<96||
              offset+24L+optional+40L*sections>f.BaseStream.Length)return null;
           int magic=f.ReadUInt16();
-          return machine==0x14c&&magic==267?"x86":machine==0x8664&&magic==523?"x64":machine==0xaa64&&magic==523?"ARM64":null;
+          // Match the machine type to the optional header format (PE32 or PE32+).
+          return machine==0x14c && magic==267 ? "x86" :
+                 machine==0x8664 && magic==523 ? "x64" :
+                 machine==0xaa64 && magic==523 ? "ARM64" : null;
         }
       }catch(Exception e) when(e is IOException||e is UnauthorizedAccessException||e is ArgumentException||e is NotSupportedException){return null;}
     }

@@ -17,11 +17,29 @@ using Folder=System.Environment.SpecialFolder;
 [assembly:AssemblyFileVersion("1.1.0.13")]
 [assembly:AssemblyInformationalVersion("1.1.0-beta.4+unofficial")]
 
-// Packaging revision 3. Derived from Beta 1 Setup.cs. A fixture root redirects
-// every shell path for the existing private-desktop tests. No command-line mode.
+// Tests pass a fixture root to redirect installation, Start and desktop paths.
+// Production setup always uses the current profile.
 sealed class Setup {
  const string Product="Session Deck Mod Beta 4", Channel=" (Unofficial)";
- static readonly string[] Files={@"build\DeckMod.exe","Guide.html",@"config\applications.json",@"config\software-catalog.json","NAudio-LICENSE.txt","Microsoft-LICENSE.txt",@"docs\AUDIO.md",@"docs\AUDIO-MIDI.md",@"docs\CONTROLLERS.md",@"docs\PORTABLE-MUSIC.md",@"docs\FIRMWARE-LIBRARY.md",@"docs\RECOVERY.md","Microsoft-Package-Notices.txt","LICENSE.txt","ModPackage.txt"};
+ // Part numbers in Build.ps1 follow this order. Install walks it in reverse
+ // so the ownership marker lands first and the launcher becomes available last.
+ static readonly string[] Files={
+   @"build\DeckMod.exe",
+   "Guide.html",
+   @"config\applications.json",
+   @"config\software-catalog.json",
+   "NAudio-LICENSE.txt",
+   "Microsoft-LICENSE.txt",
+   @"docs\AUDIO.md",
+   @"docs\AUDIO-MIDI.md",
+   @"docs\CONTROLLERS.md",
+   @"docs\PORTABLE-MUSIC.md",
+   @"docs\FIRMWARE-LIBRARY.md",
+   @"docs\RECOVERY.md",
+   "Microsoft-Package-Notices.txt",
+   "LICENSE.txt",
+   "ModPackage.txt"
+ };
  readonly string root,exe,legacy;
  readonly string[] links;
  readonly string[] args={"",Sonus.ReturnShortcut.Arguments};
@@ -70,7 +88,7 @@ sealed class Setup {
  }
  internal string Install(){
    CheckPaths();
-   // The frozen launcher prefers the optional system-wide tools when present.
+   // Reject conflicting legacy catalogs before creating any per-user files.
    if(File.Exists(Path.Combine(legacy,Files[0]))){
      for(int i=2;i<=3;i++){
        string catalog=Path.Combine(legacy,Files[i]);Plain(catalog);
@@ -81,21 +99,29 @@ sealed class Setup {
    for(int i=0;i<Files.Length;i++)Require(!Directory.Exists(Target(i))&&(!File.Exists(Target(i))||Match(Target(i),i)),"Different file found. Keep a backup and consult Recovery before retrying. "+Files[i]);
    var created=new List<string>();
    try{
-    // Write ownership record first and executable last. Never publish partial files.
     for(int i=Marker;i>=0;i--){
-     string path=Target(i);if(File.Exists(path))continue;
+     string path=Target(i);
+     if(File.Exists(path))continue;
      Directory.CreateDirectory(Path.GetDirectoryName(path));
      string tmp=path+"."+Guid.NewGuid().ToString("N")+".partial";
      try{
-      using(var input=Payload(i))using(var output=File.Open(tmp,FileMode.CreateNew,FileAccess.Write)){input.CopyTo(output);output.Flush(true);}
+      using(var input=Payload(i))
+      using(var output=File.Open(tmp,FileMode.CreateNew,FileAccess.Write)){
+       input.CopyTo(output);
+       output.Flush(true);
+      }
       Require(Match(tmp,i),"Component verification failed.");
-      File.Move(tmp,path);created.Add(path);
+      File.Move(tmp,path);
+      created.Add(path);
      }finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
     if(!File.Exists(links[0])){Shortcut(0);created.Add(links[0]);Require(OwnLink(0),"Shortcut verification failed.");}
     Sonus.ReturnShortcut.Ensure(Path.GetDirectoryName(links[1]),Path.GetDirectoryName(root),legacy,exe);
    }catch{
-    created.Reverse();foreach(var f in created)File.Delete(f);throw;
+    // Files already present before a repair are outside the rollback set.
+    created.Reverse();
+    foreach(var f in created)File.Delete(f);
+    throw;
    }
    return "Ready. Open Session Deck Mod Beta 4 (Unofficial) from Start. Save this installer for repair or removal.";
  }
