@@ -5,7 +5,7 @@
 ## Start with the symptom
 
 ### Setup fails or the launcher will not open
-Check the checksum, fully extract to a short local path, check space and close all Beta 2 windows. Verify the platform, shortcut folders and .NET Framework. Policy blocks should be respected. Resolve a link conflict by preserving the old shortcut under a different name. If setup identifies an incompatible catalog, keep the existing installation intact. Do not replace system tools to force the install.
+Check the checksum, fully extract to a short local path, check space and close all Beta 3 windows. Verify the platform, shortcut folders and .NET Framework. Policy blocks should be respected. Resolve a link conflict by preserving the old shortcut under a different name. If setup identifies an incompatible catalog, keep the existing installation intact. Do not replace system tools to force the install.
 
 Open the public Start entry. Check the tray in case another copy is active. Use Repair for missing files. For persistent failures, back up Data, read launcher.log if present and follow Recovery. A missing program record or changed component calls for a verified reinstall, never an overwrite of your projects.
 
@@ -21,7 +21,7 @@ Move the pointer or finger inside the results before scrolling. Use the inner th
 Lower volume before changing devices. Check Windows output, Sample Lab output, mute, master and preview gain. Close competing exclusive clients. Try shared WASAPI and a larger buffer. Confirm input and format in Record. If a port disappears, stop the route, reconnect, refresh devices and reselect both ports and channel. Check pad mappings. Use MIDI panic for stuck notes.
 
 ### Recovery, wallpaper and removal
-For a failed save, keep the original and try Save As on local storage. Use the recovery file or a snapshot before starting new work. If the wallpaper was changed manually, reselect the previous image in Windows Personalization. If removal is blocked, quit via the tray, reopen the matching setup and choose Remove Beta 2. See Recovery for retained files.
+For a failed save, keep the original and try Save As on local storage. Use the recovery file or a snapshot before starting new work. If the wallpaper was changed manually, reselect the previous image in Windows Personalization. If removal is blocked, quit via the tray, reopen the matching setup and choose Remove Beta 3. See Recovery for retained files.
 
 ### Windows and external hardware
 
@@ -32,6 +32,10 @@ For boot media, activation or model-specific drivers see [chapters A–E](https:
 Share sanitized steps only. Quick settings → Beta Feedback & Diagnostics saves a local report. Never upload a full report without review. Contact blackeclipsesoftware@gmail.com for private help. Report vulnerabilities under [SECURITY.md](SECURITY.md).
 
 
-## Beta 2 on FM-1
+## Desktop shortcut
 
-FM-1 Native Mode now plays a note on the first press. Hold to sustain and release to stop. The last finger on a key ends its note. Rapid strikes retrigger, and canceled touches release the key. Classic Mode uses the external emulator’s own controls. The Native Mode tray requires a supported firmware and runtime combination. Beta 2 uses a separate folder and shortcuts. Save projects, finish recordings, back up Data and close Beta 1 before launching Beta 2. Setup leaves Beta 1 intact and does not migrate your library or preferences. Use copies of projects and re-add sample folders. To return, close Beta 2 and open the Beta 1 shortcut.
+Install, Repair and Create desktop return shortcut now use one Return to Session Deck shortcut. It opens the edition that last created or repaired it. Recognized older per-user return links are consolidated. Unrelated links stay in place. Run **Repair Beta 3** if an old installer recreates its own link. Only the current user’s managed shortcuts are affected. To use an earlier edition, open its Start entry.
+
+## FM-1
+
+FM-1 Native Mode now plays a note on the first press. Hold to sustain and release to stop. The last finger on a key ends its note. Rapid strikes retrigger, and canceled touches release the key. Classic Mode uses the external emulator’s own controls. The Native Mode tray requires a supported firmware and runtime combination.

@@ -165,7 +165,7 @@ namespace Sonus {
           return 0;
         }
         bool first;
-        using (var mutex = new Mutex(true, @"Local\"+"SessionDeck.ModBeta2"+".Launcher", out first)) {
+        using (var mutex = new Mutex(true, @"Local\"+"SessionDeck.ModBeta3"+".Launcher", out first)) {
           if (!first) {
             if (!args.Contains("--sign-in") && !args.Contains("--start-session") && !args.Contains("--recover-sign-in")) {
               if (args.Contains("--return")) RequestReturn();
@@ -186,8 +186,8 @@ namespace Sonus {
       }
     }
 
-    internal static readonly uint ShowMessage = RegisterWindowMessage("SessionDeck.ModBeta2"+".ShowLauncher");
-    internal static readonly uint ReturnMessage = RegisterWindowMessage("SessionDeck.ModBeta2"+".ReturnToMode");
+    internal static readonly uint ShowMessage = RegisterWindowMessage("SessionDeck.ModBeta3"+".ShowLauncher");
+    internal static readonly uint ReturnMessage = RegisterWindowMessage("SessionDeck.ModBeta3"+".ReturnToMode");
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);
     [DllImport("user32.dll")] internal static extern bool PostMessage(IntPtr window, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
@@ -419,8 +419,8 @@ namespace Sonus {
     }
     void SetupTray() {
       trayMenu = new SessionMenu();
-      trayMenu.Items.Add("Return to Session Deck Beta 2", null, (s,e) => ReturnToSonus());
-      trayMenu.Items.Add("Quit Session Deck Beta 2", null, (s,e) => Close());
+      trayMenu.Items.Add(ReturnShortcut.Name, null, (s,e) => ReturnToSonus());
+      trayMenu.Items.Add("Quit Session Deck Beta 3", null, (s,e) => Close());
       tray = new NotifyIcon { Icon = Icon, Text = BuildIdentity.Name, ContextMenuStrip = trayMenu, Visible = true };
       tray.DoubleClick += (s,e) => ReturnToSonus();
     }

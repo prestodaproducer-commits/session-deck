@@ -59,12 +59,12 @@ Try this example once on a fresh, disposable clone **before** creating out/dist.
 
 ~~~powershell
 $edits = @{
-  'src/BuildIdentity.cs' = @{'Session Deck Beta 2 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
+  'src/BuildIdentity.cs' = @{'Session Deck Beta 3 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
   'src/ConsoleDesign.cs' = @{'Color.FromArgb(237,96,0)'='Color.FromArgb(0,125,140)'}
   'src/Brand.cs' = @{'DrawRectangle(p,11,11,14,14)'='DrawEllipse(p,11,11,14,14)'}
-  'src/Launcher.cs' = @{'SessionDeck.ModBeta2'='StudioTest.ModBeta2'}
-  'build/ModPackage.txt' = @{'Session Deck Beta 2'='Studio Test Beta 2'}
-  'build/Setup.cs' = @{'SessionDeck.ModBeta2'='StudioTest.ModBeta2'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 2'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta2-Mod'='StudioTest-Beta2'}
+  'src/Launcher.cs' = @{'SessionDeck.ModBeta3'='StudioTest.ModBeta3'}
+  'build/ModPackage.txt' = @{'Session Deck Beta 3'='Studio Test Beta 3'}
+  'build/Setup.cs' = @{'SessionDeck.ModBeta3'='StudioTest.ModBeta3'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 3'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta3-Mod'='StudioTest-Beta3'}
 }
 foreach($file in $edits.Keys){
     $code = Get-Content -LiteralPath $file -Raw
@@ -79,6 +79,6 @@ foreach($file in $edits.Keys){
 .\build\Package.ps1
 ~~~
 
-Check that the compiled product is Studio Test (Unofficial) and setup identifies Studio Test. The neutral art in src/Brand.cs is MIT licensed. See [modding](docs/MODDING.md) for original icons, themes, shortcut names and wallpaper. Set your version in src/BuildIdentity.cs and build/Setup.cs. Keep AssemblyFileVersion numeric and use AssemblyInformationalVersion for the human-readable version. Product and Channel in Setup.cs determine both shortcut names. Use a distinct publisher. No official image is read by the build.
+Check that the compiled product is Studio Test (Unofficial) and setup identifies Studio Test. The neutral art in src/Brand.cs is MIT licensed. See [modding](docs/MODDING.md) for original icons, themes, shortcut names and wallpaper. Set your version in src/BuildIdentity.cs and build/Setup.cs. Keep AssemblyFileVersion numeric and use AssemblyInformationalVersion for the human-readable version. Product and Channel determine the Start entry. The shared desktop name lives in src/ReturnShortcut.cs. For a separate product, also isolate the migration rules and update tests/ReturnShortcut.ps1 to match your own name and paths. Use a distinct publisher. No official image is read by the build.
 
 Share the verified ZIP or optional installer with its matching checksum, copyright, [MIT terms](LICENSE) and dependency notices. Publish under your own account with accurate version and test scope. Respect [reserved artwork](BRANDING.md). Never upload a working directory, test reports containing local paths or an official signature. The build is independently repeatable. Exact reproduction of official binaries or identical ZIP timestamps is not claimed.

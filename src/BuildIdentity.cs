@@ -4,14 +4,14 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Session Deck (Unofficial)")]
 [assembly: AssemblyProduct("Session Deck (Unofficial)")]
-[assembly: AssemblyFileVersion("1.1.0.8")]
-[assembly: AssemblyInformationalVersion("1.1.0-beta.2")]
+[assembly: AssemblyFileVersion("1.1.0.10")]
+[assembly: AssemblyInformationalVersion("1.1.0-beta.3")]
 
 
 namespace Sonus {
   internal static class BuildIdentity {
-    internal const string Version="1.1.0-beta.2";
-    internal const string Name="Session Deck Beta 2 (Unofficial)";
+    internal const string Version="1.1.0-beta.3";
+    internal const string Name="Session Deck Beta 3 (Unofficial)";
 
   }
   internal sealed partial class Launcher {

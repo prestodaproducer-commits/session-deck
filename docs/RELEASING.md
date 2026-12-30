@@ -9,3 +9,6 @@ Black Eclipse Software LLC maintains official tags and installations. Community 
 5. Download the public ZIP anonymously, check its digest and the extracted installer, and compare all manifest entries. Then update the official download links, manuals and pinned announcement. Verify Pages, the rendered repository and previous releases after deployment. Record the receipts.
 
 If validation fails, leave the previous verified download in place. If a published artifact needs correction, issue a new version instead of replacing it. This checklist does not enable automatic publishing or an in-app updater.
+
+
+Keep the per-user desktop name **Return to Session Deck** for every edition. Compile src/ReturnShortcut.cs into both setup and the launcher. Cover upgrade from all prior install paths in tests. Version only Start menu entries. Check foreign shortcuts, repeated creation, repair and removal in a temporary profile.

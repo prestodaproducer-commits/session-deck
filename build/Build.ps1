@@ -43,7 +43,7 @@ foreach($topic in 'AUDIO','AUDIO-MIDI','CONTROLLERS','PORTABLE-MUSIC','FIRMWARE-
 }
 $files+=@('Microsoft-Package-Notices.txt','LICENSE.txt','ModPackage.txt')
 $resources=for($i=0;$i -lt $files.Count;$i++){"/resource:$out\$($files[$i]),Part$i"}
-& $csc @flags "/out:$out\Unofficial-Setup.exe" @references @resources "$PSScriptRoot\Setup.cs"
+& $csc @flags "/out:$out\Unofficial-Setup.exe" @references @resources "$PSScriptRoot\Setup.cs" "$root\src\ReturnShortcut.cs"
 if($LASTEXITCODE){throw 'Setup compilation failed'}
 Get-FileHash "$bin\DeckMod.exe","$out\Unofficial-Setup.exe" | ForEach-Object {"$($_.Hash)  $(Split-Path -Leaf $_.Path)"}
 # Remove only this build's temporary tool and reference files.

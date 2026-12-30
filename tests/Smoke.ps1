@@ -21,3 +21,6 @@ for($i=0;$i -lt $paths.Count;$i++){
     }finally{$stream.Dispose()}
 }
 Write-Output 'PASS 15 community installer resources. Setup was not run.'
+
+& powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\ReturnShortcut.ps1"
+if($LASTEXITCODE){throw "Return shortcut tests failed"}

@@ -4,6 +4,16 @@
 
 No further release announced.
 
+## 1.1.0-beta.3 · One desktop return shortcut · 30 December 2026
+
+- **Fixed** · Install, Repair and Create desktop return shortcut now use one Return to Session Deck shortcut. It opens the edition that last created or repaired it. Recognized older per-user return links are consolidated. Unrelated links stay in place. The Start menu keeps a separate entry for each version.
+- **Upgrade** · Save projects, back up Data and quit earlier versions before installing. Beta 3 has its own Start entry and data folder. It shares one desktop shortcut, Return to Session Deck. Setup leaves previous installations and their data in place. Re-add sample folders and use copies of projects. For rollback, quit Beta 3 and open the earlier version from Start.
+- **Compatibility** · Older setup programs can recreate their own links. Run Repair Beta 3 to consolidate them again. A conflicting, unrelated shortcut with the exact shared name must be moved first.
+- **Tested** · Isolated Windows shortcut migration, repeated creation, repair, collision handling, data retention and rollback. FM-1 first press, hold, release, repeated notes, chords, cancellation and Sample Lab regression tests passed.
+- **Limits** · The installer is unsigned. Production certification remains on HOLD and the updater is disabled. Automated checks do not establish physical touch or audio performance. Hardware controls, docking, scaling, external interfaces, ASIO, MIDI, sustained recording, storage and third-party compatibility remain partially qualified.
+
+[Release and checksums](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.3) · [Previous Beta 2](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.2)
+
 ## 1.1.0-beta.2 · FM-1 single-press correction · 30 December 2026
 
 - **Fixed** · FM-1 Native Mode now plays a note on the first press. Hold to sustain and release to stop. The last finger on a key ends its note. Rapid strikes retrigger, and canceled touches release the key. Classic Mode uses the external emulator’s own controls.

@@ -119,7 +119,7 @@ namespace Sonus {
         Do("Power menu",()=>ShowOverlay(true)),
         Do(fullscreen?"Windowed mode (F11)":"Return to fullscreen",ToggleWindow));
       windowModeButton=workspaceActions.Controls.OfType<Button>().Last();
-      Line("Beta 2 starts on demand. Windows sign-in still uses your existing installation.");
+      Line("Beta 3 starts on demand. Windows sign-in still uses your existing installation.");
       Line("Controller where available  ·  D-pad or stick to move  /  A select  /  B back  /  shoulders switch sections  /  X quick settings");
       KeyboardSettings();
       Heading("Desktop Mode");
