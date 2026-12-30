@@ -1,6 +1,6 @@
 # Session Deck support
 
-[Help center](https://prestodaproducer-commits.github.io/support.html) · [Manual](https://prestodaproducer-commits.github.io/manual.html) · [Known issues](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Suggest a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [Community questions](https://github.com/prestodaproducer-commits/session-deck/issues)
+[Help center](https://prestodaproducer-commits.github.io/support.html) · [Manual](https://prestodaproducer-commits.github.io/manual.html) · [Known issues](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Suggest a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [Community questions](https://github.com/prestodaproducer-commits/session-deck/discussions/categories/help-and-troubleshooting) · [All discussions](https://github.com/prestodaproducer-commits/session-deck/discussions)
 
 ## Start with the symptom
 

@@ -55,6 +55,6 @@ Use out/build/DeckMod.exe for local testing. The optional out/Unofficial-Setup.e
 
 223/310 functional and 2/19 physical cases passed. All 17 automated stages passed within scope. Controls, docks, scaling, removable storage, external audio, ASIO, sustained recording, MIDI and host compatibility remain partially verified. Production certification is on HOLD. The updater is disabled. Keep independent backups.
 
-[Known limits](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [Community issues](https://github.com/prestodaproducer-commits/session-deck/issues) · [Roadmap](ROADMAP.md)
+[Known limits](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) · [Browse issues](https://github.com/prestodaproducer-commits/session-deck/issues) · [Roadmap](ROADMAP.md)
 
 Copyright © 2026 Black Eclipse Software LLC. MIT covers eligible first-party software. Official branding is reserved. See [third-party notices](THIRD_PARTY_NOTICES.md) and [community conduct](CODE_OF_CONDUCT.md).

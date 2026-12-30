@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask the Session Deck community
+    url: https://github.com/prestodaproducer-commits/session-deck/discussions/categories/help-and-troubleshooting
+    about: Ask a setup or workflow question and mark helpful answers in Discussions.
   - name: Support and troubleshooting
     url: https://prestodaproducer-commits.github.io/support.html
     about: Read the manual and find private security reporting instructions.
