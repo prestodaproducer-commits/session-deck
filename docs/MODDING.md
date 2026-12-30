@@ -44,13 +44,6 @@ Run **.\build\Build.ps1** and **.\tests\Smoke.ps1**. Check the diff, remove pers
 
 To return, save projects separately and exit the mod. If installed, remove it with its matching unofficial setup. Preserve its Data directory. Start the official edition from Start and choose Create desktop return shortcut in Desktop Mode or reinstall using [chapter F](https://prestodaproducer-commits.github.io/manual.html#install). Restore only a verified, compatible official backup as described in [chapter J](https://prestodaproducer-commits.github.io/manual.html#repair). Avoid overwriting official settings with fork data.
 
-
 ## Discovery and migration development
 
-The partial Core in src/Discovery.cs combines catalog entries with Windows installation evidence. Keep the scan local, shallow and bounded. Plug-in architecture comes from PE headers. Never load a plug-in in the scanner. DiscoveryPage.cs combines results and exposes folder controls. LibraryUpdates.cs uses debounced local notifications as hints for the existing SQLite scanner. Keep Volume + Relative identity separate from the displayed path.
-
-Migration.cs runs before the launcher or its database services open. It accepts supported earlier official public markers with data, verifies installed version metadata, prevents concurrent source launches, stages a separate snapshot and validates the database contract, projects and preferences. Backups use the same parent volume as Data. Never reuse an official marker or enumerate arbitrary forks automatically. When changing schemas, test old, new, corrupt and interrupted states before enabling import. Keep user paths, firmware, inventories, migration records, samples and profiles out of source control.
-
-Run tests/Smoke.ps1 in a clean checkout. DiscoveryTests.cs uses temporary folders, synthetic registry values, a local Start shortcut fixture, PE samples, a mock runtime digest, synthetic .fwsc headers and disposable SQLite databases. It exercises migration, rollback, a failed commit and interrupted-start recovery. The fixture does not certify hardware or real firmware execution.
-
-[Discovery limits and installer recovery](DISCOVERY.md)
+Keep scans local and bounded. Read the [discovery and migration contract](DISCOVERY.md#discovery-and-migration-development) before introducing a new catalog, installation marker or database revision. Use a distinct marker for a fork and test rollback with synthetic data. See [discovery limits and installer recovery](DISCOVERY.md) for the user-facing flow.

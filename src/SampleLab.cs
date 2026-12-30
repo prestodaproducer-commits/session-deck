@@ -132,10 +132,26 @@ namespace Sonus {
       timer.Tick+=(s,e)=>Safe(()=>{
         if(sampleAudio!=null){
           double p;bool paused;
-          if(auditionTimeline!=null&&sampleAudio.PreviewState(out p,out paused)&&!paused){cursor=auditionTimeline.SourceAt(p);wave.Position=cursor;wave.Invalidate();}
+          if(auditionTimeline!=null && sampleAudio.PreviewState(out p,out paused) && !paused){
+            cursor=auditionTimeline.SourceAt(p);
+            wave.Position=cursor;
+            wave.Invalidate();
+          }
           string failure=sampleAudio.TakeError();if(failure!=null)message.Text=failure;
         }
-        if(lazyMidi!=null)try{lazyMidi.Drain(word=>{if((word&0xf0)==0x90&&(word>>16&127)>0&&(!lazyNote.HasValue||(word>>8&127)==lazyNote.Value))lazy();});}catch(Exception ex){lazyMidi.Dispose();lazyMidi=null;message.Text=ex.Message;Core.Log(ex);}
+        if(lazyMidi!=null) try{
+          lazyMidi.Drain(word=>{
+            // MIDI also encodes note-off as note-on with zero velocity.
+            if((word & 0xf0)==0x90 && (word >> 16 & 127)>0 &&
+               (!lazyNote.HasValue || (word >> 8 & 127)==lazyNote.Value))
+              lazy();
+          });
+        }catch(Exception ex){
+          lazyMidi.Dispose();
+          lazyMidi=null;
+          message.Text=ex.Message;
+          Core.Log(ex);
+        }
       });
       timer.Start();
       Action<double,double> zoom=(first,last)=>{

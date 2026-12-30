@@ -14,6 +14,8 @@ namespace Sonus {
     const RegexOptions IgnoreCase=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
     static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
 
+    // A matching name alone does not establish ownership of a desktop link.
+    // Check the return arguments and the target, including previous install paths.
     static bool Managed(object shell,string path,string exe,string local,string legacy){
       if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return false;
       dynamic link=null;
@@ -41,14 +43,19 @@ namespace Sonus {
           throw new IOException("Another shortcut occupies "+path+". Rename it before retrying.");
         dynamic link=shell.CreateShortcut(tmp);
         try{
-          link.TargetPath=exe;link.WorkingDirectory=Path.GetDirectoryName(exe);
-          link.Arguments=Arguments;link.Description=Name;link.IconLocation=exe+",0";link.Save();
+          link.TargetPath=exe;
+          link.WorkingDirectory=Path.GetDirectoryName(exe);
+          link.Arguments=Arguments;
+          link.Description=Name;
+          link.IconLocation=exe+",0";
+          link.Save();
         }finally{Marshal.ReleaseComObject(link);}
         link=shell.CreateShortcut(tmp);
         try{
           if(!Same((string)link.TargetPath,exe)||(string)link.Arguments!=Arguments)
             throw new IOException("Return shortcut verification failed.");
         }finally{Marshal.ReleaseComObject(link);}
+        // Keep the original link bytes until the replacement is in place.
         foreach(string old in Directory.GetFiles(desktop,Name+" *.lnk")){
           if(!Regex.IsMatch(Path.GetFileName(old),@"^Return to Session Deck(?: Mod)? Beta [0-9]+(?: \((?:Public|Unofficial)\))?\.lnk$",IgnoreCase)
              ||!Managed(shell,old,exe,local,legacy))continue;

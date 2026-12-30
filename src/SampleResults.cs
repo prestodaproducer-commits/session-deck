@@ -63,7 +63,8 @@ namespace Sonus {
       LibraryItem item;
       return i>=0&&i<Total&&cache.TryGetValue(ids[i],out item)?item:null;
     }
-    // Replace the buffer only after its successor arrives. Obsolete reads cannot replace newer data.
+    // Keep the visible rows while the next window loads. A scroll can invalidate
+    // a pending read even when the user scrolls back into the cached range.
     async void EnsureWindow(){
       if(Total==0)return;
       if(first>=0&&(first==0||TopRow>=first+32)&&(end==Total||LastRow<=end-32)){
@@ -73,16 +74,22 @@ namespace Sonus {
       int next=Math.Max(0,Math.Min(Total-Buffer,TopRow-Buffer/2));
       if(requested>=0&&TopRow>=requested&&LastRow<=requested+Buffer)return;
       var keys=ids.Skip(next).Take(Buffer).ToArray();
-      requested=next;int run=++generation;
+      requested=next;
+      int run=++generation;
       try{
         // Coalesce intermediate thumb positions during large jumps.
         if(drag==Drag.Thumb){
           await Task.Delay(24);
           if(IsDisposed||run!=generation)return;
         }
-        var items=index==null?keys.ToDictionary(k=>k,k=>new LibraryItem{Id=k,Path=k,Name=System.IO.Path.GetFileName(k),Format=""}):await Task.Run(()=>index.Window(keys));
+        var items=index==null
+          ? keys.ToDictionary(k=>k,k=>new LibraryItem{Id=k,Path=k,Name=System.IO.Path.GetFileName(k),Format=""})
+          : await Task.Run(()=>index.Window(keys));
         if(IsDisposed||run!=generation)return;
-        cache=items;first=next;end=next+keys.Length;Invalidate();
+        cache=items;
+        first=next;
+        end=next+keys.Length;
+        Invalidate();
         if(pendingChoice>=0)Choose(pendingChoice);
       }catch(Exception ex){if(!IsDisposed&&run==generation)Error(ex.Message);}
       finally{if(run==generation)requested=-1;}

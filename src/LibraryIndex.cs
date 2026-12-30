@@ -279,6 +279,8 @@ namespace Sonus {
           token.ThrowIfCancellationRequested();
           if(db.Scalar("SELECT stamp FROM scan_runs WHERE location=?1",location.Id)!=stamp)
             throw new IOException("The active scan changed. Refresh the library.");
+          // Update only rows whose availability changed during the scan.
+          // A previously missing asset can reappear, and a present one can disappear.
           db.Run(@"UPDATE assets SET missing=1-missing WHERE location=?1 AND
             missing=EXISTS (SELECT 1 FROM scan_seen WHERE location=?1 AND rel=assets.rel)",location.Id);
           db.Run("DELETE FROM scan_runs WHERE location=?1",location.Id);

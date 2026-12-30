@@ -114,8 +114,13 @@ namespace Sonus {
         var view=prefs.LibraryView;
         if(view.Locations?.Length>0)add("Session folders",new LibraryQuery{Locations=view.Locations});
         if(!String.IsNullOrEmpty(view.ContentHash))add("Known copies of selection",new LibraryQuery{ContentHash=view.ContentHash});
-        int idx=choices.FindIndex(choice=>choice.Location==view.Location&&choice.ContentHash==view.ContentHash&&(choice.Locations??new string[0]).SequenceEqual(view.Locations??new string[0])&&choice.Favorites==view.Favorites&&choice.Missing==view.Missing&&choice.Duplicates==view.Duplicates&&
-          choice.Pinned==view.Pinned&&choice.AddedDays==view.AddedDays&&choice.UsedDays==view.UsedDays&&choice.Collection==view.Collection&&choice.Text==view.Text);
+        int idx=choices.FindIndex(choice=>
+          choice.Location==view.Location && choice.ContentHash==view.ContentHash &&
+          (choice.Locations??new string[0]).SequenceEqual(view.Locations??new string[0]) &&
+          choice.Favorites==view.Favorites && choice.Missing==view.Missing &&
+          choice.Duplicates==view.Duplicates && choice.Pinned==view.Pinned &&
+          choice.AddedDays==view.AddedDays && choice.UsedDays==view.UsedDays &&
+          choice.Collection==view.Collection && choice.Text==view.Text);
         scope.SelectedIndex=Math.Max(0,idx);
         query.Text=view.Text??"";sort.SelectedIndex=Math.Max(0,Math.Min(sort.Items.Count-1,view.Sort));
         configuring=false;

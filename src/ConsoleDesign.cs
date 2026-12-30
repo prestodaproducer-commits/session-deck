@@ -8,7 +8,8 @@ using System.Linq;
 
 namespace Sonus {
   internal static class Theme {
-    // Keep Preview 3 field names for compatibility. Use deep amber for text and vivid orange for graphics.
+    // Existing controls reference Cyan, Blue and Violet by name. Their values
+    // provide the darker accents in the amber palette.
     internal static readonly Color Amber=Color.FromArgb(237,96,0);
     internal static readonly Color Canvas=Color.FromArgb(241,237,231), Rail=Color.FromArgb(231,224,215),
       Surface=Color.FromArgb(255,252,248), Hover=Color.FromArgb(255,222,188), Stroke=Color.FromArgb(195,177,158),
