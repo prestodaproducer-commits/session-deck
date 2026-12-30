@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 $out=Join-Path (Split-Path -Parent $PSScriptRoot) 'out'
 $exe=Join-Path $out 'build\DeckMod.exe'
 $scratch=New-Item -ItemType Directory -Path (Join-Path ($out,[IO.Path]::GetTempPath() | Sort-Object Length | Select-Object -First 1) ([guid]::NewGuid().ToString('N').Substring(0,7)))
-foreach($test in 'handheld','sample-lab'){
+foreach($test in 'handheld','sample-lab','discovery'){
     $report=Join-Path $scratch.FullName "$test.txt"
     $process=Start-Process -FilePath $exe -ArgumentList "--test-$test ""$report""" -WindowStyle Hidden -PassThru -Wait
     if($process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $report) -or (Get-Item -LiteralPath $report).Length -eq 0){throw "$test failed. Inspect $scratch"}

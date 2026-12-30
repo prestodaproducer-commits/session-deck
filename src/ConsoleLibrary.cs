@@ -56,7 +56,8 @@ namespace Sonus {
       var info=Line("");
       var timer=new Timer{Interval=220};
       var playback=new Timer{Interval=65};
-      var incremental=new Timer{Interval=30000};
+      var incremental=new Timer{Interval=1500};
+      var updates=new LibraryUpdates();
       var choices=new List<LibraryQuery>();
       int revision=0;
       bool reset=false;
@@ -227,9 +228,14 @@ namespace Sonus {
         if(loaded==null)return;
         prefs.LibraryView=new LibraryQuery{ContentHash=loaded.Hash,Sort=sort.SelectedIndex};Core.Save(prefs);showScopes();updateFolder();schedule();
       }));
-      result.Disposed+=(s,e)=>{if(timer.Enabled)Safe(()=>Core.Save(prefs));timer.Dispose();playback.Dispose();incremental.Dispose();menu.Dispose();if(searchJob!=null)searchJob.Cancel();if(selectionJob!=null)selectionJob.Cancel();};
+      result.Disposed+=(s,e)=>{if(timer.Enabled)Safe(()=>Core.Save(prefs));timer.Dispose();playback.Dispose();incremental.Dispose();updates.Dispose();menu.Dispose();if(searchJob!=null)searchJob.Cancel();if(selectionJob!=null)selectionJob.Cancel();};
       refreshIndex=()=>StartIndex(true,()=>{showScopes();reloadResults();});
-      incremental.Tick+=(s,e)=>StartIndex(false,reloadResults);incremental.Start();
+      updates.Watch(sampleIndex.Locations());
+      incremental.Tick+=(s,e)=>{
+        if(activeSampleJob!=null)return;
+        if(updates.Ready||(DateTime.UtcNow-lastIndex).TotalMinutes>=2)
+          StartIndex(false,()=>{updates.Watch(sampleIndex.Locations());reloadResults();},updates);
+      };incremental.Start();
       try{showScopes();reloadResults();StartIndex(false,()=>{showScopes();reloadResults();});}
       catch(Exception error){Core.Log(error);message.Text=error.Message;}
     }
@@ -237,13 +243,16 @@ namespace Sonus {
       return markedSamples.Count==0?(currentItem==null?new LibraryItem[0]:new[]{currentItem}):
         markedSamples.Select(sampleIndex.Find).Where(i=>i!=null).ToArray();
     }
-    void StartIndex(bool manual,Action complete=null){
+    void StartIndex(bool manual,Action complete=null,LibraryUpdates updates=null){
       if(activeSampleJob!=null){if(manual)message.Text="Another sample operation is active.";return;}
-      if(!manual&&(DateTime.UtcNow-lastIndex).TotalMinutes<2)return;
+      bool partialRefresh=!manual&&(DateTime.UtcNow-lastIndex).TotalMinutes<2;
+      if(partialRefresh&&(updates==null||!updates.Ready))return;
+      var moves=new Tuple<string,string,string>[0];
+      var changed=updates==null?new string[0]:updates.Drain(out moves);
       var known=sampleIndex.Locations();
       var legacy=prefs.LibraryMigrated?new string[0]:prefs.Libraries.ToArray();
       var favorite=prefs.LibraryMigrated?new string[0]:prefs.Favorites.Where(f=>f.StartsWith("sample|")).Select(f=>f.Substring(7)).ToArray();
-      var suggested=legacy.Concat(library==null?new string[0]:new[]{Path.Combine(library,"Samples"),Path.Combine(library,"Loops"),Path.Combine(library,"One-Shots")}).ToArray();
+      var suggested=legacy;
       var report=new Progress<string>(text=>{if(current=="Sound Library"&&!IsDisposed&&activeSampleJob!=null)message.Text=text;});
       RunSampleJob("Refreshing the sample index…",token=>{
         var locations=known.ToList();
@@ -257,9 +266,10 @@ namespace Sonus {
           var sample=sampleIndex.Reference(path,token);sample.Favorite=true;sampleIndex.Annotate(sample);
         }
         int total=0,offline=0;var problems=new List<string>();
-        foreach(var item in locations.Where(x=>x.Enabled)){
+        foreach(var item in locations.Where(x=>x.Enabled&&(!partialRefresh||changed.Contains(x.Id)))){
           token.ThrowIfCancellationRequested();
           try{
+            foreach(var move in moves.Where(m=>m.Item1==item.Id))sampleIndex.ObserveRename(item,move.Item2,move.Item3,token);
             if(item.Resolve()==null)offline++;
             total+=sampleIndex.Scan(item,token,n=>((IProgress<string>)report).Report("Indexing "+Path.GetFileName(item.Path)+" · "+n+" scanned"));
           }catch(IOException error){problems.Add(item.Path+": "+error.Message);}
@@ -267,7 +277,7 @@ namespace Sonus {
         }
         return Tuple.Create(total,offline,problems);
       },result=>{
-        lastIndex=DateTime.UtcNow;prefs.LibraryMigrated=true;Core.Save(prefs);
+        if(!partialRefresh)lastIndex=DateTime.UtcNow;if(!prefs.LibraryMigrated){prefs.LibraryMigrated=true;Core.Save(prefs);}
         if(complete!=null)complete();
         if(manual||result.Item3.Count>0)message.Text=result.Item1+" indexed · "+result.Item2+" locations offline"+
           (result.Item3.Count>0?" · "+result.Item3[0]:"");
@@ -406,7 +416,8 @@ namespace Sonus {
         foreach(string raw in path.Text.Split(new[]{';'},StringSplitOptions.RemoveEmptyEntries)){
           string folder=raw.Trim();if(!Directory.Exists(folder))throw new DirectoryNotFoundException(folder);
           var position=LibraryLocation.From(folder);
-          if(existing.Any(x=>String.Equals(x.Path,position.Path,StringComparison.OrdinalIgnoreCase)))continue;
+          if(!Core.FolderAllowed(folder))throw new IOException("Select a regular sample subfolder.");
+          if(existing.Any(x=>LibraryIndex.Overlaps(x,position)))continue;
           sampleIndex.Put(position);existing.Add(position);
         }
         lastIndex=DateTime.MinValue;Navigate("Sound Library");
@@ -427,7 +438,10 @@ namespace Sonus {
     }
     void RelinkLocation(LibraryLocation location){
       var folder=ChooseFolder("Relink location");if(folder==null)return;
-      var next=LibraryLocation.From(folder);location.Path=next.Path;location.Volume=next.Volume;location.Relative=next.Relative;
+      var next=LibraryLocation.From(folder);
+      if(!Core.FolderAllowed(folder)||sampleIndex.Locations().Any(x=>x.Id!=location.Id&&LibraryIndex.Overlaps(x,next)))throw new IOException("Choose a separate sample folder.");
+      if(!Confirm("Use this folder for the selected location? Confirm the same audio is present."))return;
+      location.Path=next.Path;location.Volume=next.Volume;location.Relative=next.Relative;
       sampleIndex.Put(location);lastIndex=DateTime.MinValue;Navigate("Sound Library");
     }
     void SetSampleFolders(){

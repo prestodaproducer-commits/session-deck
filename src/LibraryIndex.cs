@@ -27,7 +27,11 @@ namespace Sonus {
       return new LibraryLocation{Id=Guid.NewGuid().ToString("N"),Path=folder,Volume=volume??"",Relative=folder.Substring(root.Length)};
     }
     internal string Resolve(){
-      if(String.IsNullOrEmpty(Volume))return Directory.Exists(Path)?Path:null;
+      if(String.IsNullOrEmpty(Volume)){
+        if(!Path.StartsWith(@"\\")&&new DriveInfo(System.IO.Path.GetPathRoot(Path)).DriveType==DriveType.Removable)return null;
+        return Directory.Exists(Path)?Path:null;
+      }
+      if(Relative==null||System.IO.Path.IsPathRooted(Relative)||Relative.Split('\\','/').Contains(".."))return null;
       foreach(var drive in DriveInfo.GetDrives()){
         if(String.Equals(Volume,Core.VolumeIdentity(drive.Name),StringComparison.OrdinalIgnoreCase)){
           string path=System.IO.Path.Combine(drive.Name,Relative);
@@ -150,7 +154,7 @@ namespace Sonus {
       }
     }
     internal void MarkOffline(LibraryLocation location){
-      using(var db=Open())db.Run("UPDATE assets SET missing=1 WHERE location=?1",location.Id);
+      using(var db=Open())db.Run("UPDATE assets SET missing=1 WHERE location=?1 AND missing=0",location.Id);
     }
     const string Upsert=@"INSERT INTO assets(id,location,rel,path,name,format,category,size,modified,added,scan)
       VALUES(lower(hex(randomblob(16))),?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
@@ -158,7 +162,8 @@ namespace Sonus {
       missing=0,
       size=excluded.size,modified=excluded.modified,hash=CASE WHEN assets.size=excluded.size AND assets.modified=excluded.modified THEN assets.hash ELSE '' END,
       duration=CASE WHEN assets.size=excluded.size AND assets.modified=excluded.modified THEN assets.duration ELSE 0 END,
-      estimated=CASE WHEN assets.size=excluded.size AND assets.modified=excluded.modified THEN assets.estimated ELSE 0 END";
+      estimated=CASE WHEN assets.size=excluded.size AND assets.modified=excluded.modified THEN assets.estimated ELSE 0 END
+      WHERE assets.size<>excluded.size OR assets.modified<>excluded.modified OR assets.missing<>0 OR assets.path COLLATE BINARY<>excluded.path";
 
     static readonly SemaphoreSlim ScanGate=new SemaphoreSlim(1,1);
     internal int Scan(LibraryLocation location,CancellationToken token,Action<int> progress){
@@ -168,7 +173,13 @@ namespace Sonus {
         string root=location.Resolve();
         if(root==null){MarkOffline(location);return 0;}
         root=Path.GetFullPath(root).TrimEnd('\\')+"\\";
-        try{return ScanLocation(location,root,token,progress);}
+        try{
+          int total=ScanLocation(location,root,token,progress);
+          if(!String.Equals(location.Path.TrimEnd('\\'),root.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)){
+            location.Path=root.Length>3?root.TrimEnd('\\'):root;Put(location);
+          }
+          return total;
+        }
         catch(IOException error) when(!Directory.Exists(root)){
           MarkOffline(location);
           throw new IOException("The library location went offline. Reconnect it and refresh to resume.",error);

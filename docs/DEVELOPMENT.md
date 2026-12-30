@@ -6,7 +6,7 @@
 
 ### What you are building
 
-Session Deck 1.1.0-beta.3 uses C# and Windows Forms on .NET Framework 4.8, with Windows SQLite, Windows APIs and integrated Sample Lab. The source edition produces a working unofficial x64 launcher and a separate per-user installer. The preserved official download uses its original icon, name and help files. Do not use this build to repair an official installation.
+Session Deck 1.1.0-beta.4 uses C# and Windows Forms on .NET Framework 4.8, with Windows SQLite, Windows APIs and integrated Sample Lab. The source edition produces a working unofficial x64 launcher and a separate per-user installer. The preserved official download uses its original icon, name and help files. Do not use this build to repair an official installation.
 
 Use Windows 11 x64 with .NET Framework 4.8.x and PowerShell 7, plus Git for contributions. Use a standard test account, short writable paths and a trusted, clean checkout. No signing certificate, IDE, API key or private environment variable is needed. Use [Microsoft PowerShell](https://github.com/PowerShell/PowerShell/releases), [Git for Windows](https://git-scm.com/download/win) and the [Session Deck repository](https://github.com/prestodaproducer-commits/session-deck).
 
@@ -30,3 +30,12 @@ Use Windows 11 x64 with .NET Framework 4.8.x and PowerShell 7, plus Git for cont
 Run **.\build\Build.ps1 -DebugSymbols** to create portable symbols. Attach a managed .NET Framework debugger to DeckMod.exe, set a breakpoint in Program.Main for startup or Launcher.Navigate for routing, and reproduce the smallest case. For startup debugging, launch the EXE under the debugger with its build folder as working directory. Inspect the exception and sanitized Data/launcher.log locally. Compare with an unchanged source build and rerun Smoke.ps1 after the fix.
 
 Beta 3 shares the desktop return link across editions. Beta 2 added the native FM-1 keyboard correction and tests to the original public snapshot. That snapshot starts from tag v1.1.0-beta.1, commit 937ad26260012aa4d4e13a477a2259a5cbdd3def. It includes the 67 launcher source units and derives setup from public packaging revision 2. Differences include neutral artwork, unofficial metadata and window identities, local catalog priority, separate installer locations and a community help pointer. Historical identifiers remain for compatibility. The original provisioning wizard, vendor packages, private fixtures, personal data, official artwork and development history are outside the release. No byte-identical reproduction is claimed.
+
+
+## Discovery and migration development
+
+The partial Core in src/Discovery.cs combines catalog entries with Windows installation evidence. Keep the scan local, shallow and bounded. Plug-in architecture comes from PE headers. Never load a plug-in in the scanner. DiscoveryPage.cs combines results and exposes folder controls. LibraryUpdates.cs uses debounced local notifications as hints for the existing SQLite scanner. Keep Volume + Relative identity separate from the displayed path.
+
+Migration.cs runs before the launcher or its database services open. It accepts supported earlier official public markers with data, verifies installed version metadata, prevents concurrent source launches, stages a separate snapshot and validates the database contract, projects and preferences. Backups use the same parent volume as Data. Never reuse an official marker or enumerate arbitrary forks automatically. When changing schemas, test old, new, corrupt and interrupted states before enabling import. Keep user paths, firmware, inventories, migration records, samples and profiles out of source control.
+
+Run tests/Smoke.ps1 in a clean checkout. DiscoveryTests.cs uses temporary folders, synthetic registry values, a local Start shortcut fixture, PE samples, a mock runtime digest, synthetic .fwsc headers and disposable SQLite databases. It exercises migration, rollback, a failed commit and interrupted-start recovery. The fixture does not certify hardware or real firmware execution.

@@ -98,7 +98,7 @@ namespace Sonus {
       Actions(Do("Refresh process snapshot",()=>Navigate("Performance")),Do("Task Manager",OpenTaskManager),Do("Notifications",()=>Core.Open("ms-settings:notifications")));
     }
     void SettingsPage() {
-      Actions(Do("About & version",()=>Navigate("About")),Do("Workspace",()=>Navigate("Workspace")));
+      Actions(Do("Discovery & import",()=>Navigate("Discovery")),Do("About & version",()=>Navigate("About")),Do("Workspace",()=>Navigate("Workspace")));
       var environment=Cards(207,77);
       Tile(environment,"Appearance",prefs.ReduceMotion?"Reduced motion":"Standard motion","UI",()=>{
         prefs.ReduceMotion=!prefs.ReduceMotion;Core.Save(prefs);Navigate("Settings");});
@@ -119,7 +119,7 @@ namespace Sonus {
         Do("Power menu",()=>ShowOverlay(true)),
         Do(fullscreen?"Windowed mode (F11)":"Return to fullscreen",ToggleWindow));
       windowModeButton=workspaceActions.Controls.OfType<Button>().Last();
-      Line("Beta 3 starts on demand. Windows sign-in still uses your existing installation.");
+      Line("Beta 4 starts on demand. Windows sign-in still uses your existing installation.");
       Line("Controller where available  ·  D-pad or stick to move  /  A select  /  B back  /  shoulders switch sections  /  X quick settings");
       KeyboardSettings();
       Heading("Desktop Mode");

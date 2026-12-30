@@ -1,6 +1,6 @@
 # Maintenance priorities
 
-Keep Beta 1 archived. Maintain the Beta 2 keyboard fix and integrated Sample Lab. Prioritize reproducible reports on controls, display scaling, removable media, external hosts, MIDI, ASIO and sustained recording. Improve documentation and synthetic regression coverage. No dates or hardware certification are promised.
+Keep historical releases archived. Maintain the discovery and migration safeguards in Beta 4 and the shared desktop shortcut from Beta 3. Maintain the Beta 2 keyboard fix and integrated Sample Lab. Prioritize reproducible reports on controls, display scaling, removable media, external hosts, MIDI, ASIO and sustained recording. Improve documentation and synthetic regression coverage. No dates or hardware certification are promised.
 
 ## Maintainer release procedure
 

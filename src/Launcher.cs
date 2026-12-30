@@ -19,6 +19,7 @@ namespace Sonus {
       ManagedEntryAt = DateTimeOffset.Now;
       try {
         if (args.Length == 2) {
+          if(args[0]=="--test-discovery"){DiscoveryTests.Run(args[1]);return 0;}
           if(args[0]=="--test-beta-feedback"){BetaFeedback.Test(args[1]);return 0;}
           var p = Core.Load();
           switch (args[0]) {
@@ -165,7 +166,7 @@ namespace Sonus {
           return 0;
         }
         bool first;
-        using (var mutex = new Mutex(true, @"Local\"+"SessionDeck.ModBeta3"+".Launcher", out first)) {
+        using (var mutex = new Mutex(true, @"Local\"+"SessionDeck.ModBeta4"+".Launcher", out first)) {
           if (!first) {
             if (!args.Contains("--sign-in") && !args.Contains("--start-session") && !args.Contains("--recover-sign-in")) {
               if (args.Contains("--return")) RequestReturn();
@@ -173,6 +174,7 @@ namespace Sonus {
             }
             return 0;
           }
+          if(!args.Contains("--sign-in")&&!args.Contains("--start-session")&&!args.Contains("--recover-sign-in"))Migration.Begin();
           bool primary=args.Length==1 && args[0]=="--start-session";
           bool signIn=primary||(args.Length==1 && (args[0]=="--sign-in"||args[0]=="--recover-sign-in"));
           using (var form = new Launcher(signIn || args.Contains("--workstation") || args.Contains("--return"), signIn, primary)) Application.Run(form);
@@ -186,8 +188,8 @@ namespace Sonus {
       }
     }
 
-    internal static readonly uint ShowMessage = RegisterWindowMessage("SessionDeck.ModBeta3"+".ShowLauncher");
-    internal static readonly uint ReturnMessage = RegisterWindowMessage("SessionDeck.ModBeta3"+".ReturnToMode");
+    internal static readonly uint ShowMessage = RegisterWindowMessage("SessionDeck.ModBeta4"+".ShowLauncher");
+    internal static readonly uint ReturnMessage = RegisterWindowMessage("SessionDeck.ModBeta4"+".ReturnToMode");
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);
     [DllImport("user32.dll")] internal static extern bool PostMessage(IntPtr window, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
@@ -373,18 +375,19 @@ namespace Sonus {
       Disposed+=(s,e)=>{takeStatus.Dispose();recoverTimer.Dispose();};
       FormClosing+=(s,e)=>Safe(SaveRecovery);
       FormClosing += (s,e)=>{if(workspaceActive)try{RestoreWorkspace();}catch(Exception error){Core.Log(error);}};
-      FormClosed += (s,e) => { if(pageJobs!=null){pageJobs.Cancel();pageJobs.Dispose();} homeRefresh.Dispose(); if(firmwareStrip!=null)firmwareStrip.Dispose(); status.Dispose(); controller.Dispose(); audioMeters.Dispose(); if(startupMotion!=null)startupMotion.Dispose(); StopPreview(); if(sampleAudio!=null)sampleAudio.Dispose(); if (tray != null) { tray.Visible = false; tray.Dispose(); } if (trayMenu != null) trayMenu.Dispose(); if (gpu != null) gpu.Dispose(); };
+      FormClosed += (s,e) => { if(pageJobs!=null){pageJobs.Cancel();pageJobs.Dispose();} resourceUpdates.Dispose();homeRefresh.Dispose(); if(firmwareStrip!=null)firmwareStrip.Dispose(); status.Dispose(); controller.Dispose(); audioMeters.Dispose(); if(startupMotion!=null)startupMotion.Dispose(); StopPreview(); if(sampleAudio!=null)sampleAudio.Dispose(); if (tray != null) { tray.Visible = false; tray.Dispose(); } if (trayMenu != null) trayMenu.Dispose(); if (gpu != null) gpu.Dispose(); };
       KeyDown += (s,e) => {
         if(e.KeyCode==Keys.F11){ToggleWindow();e.Handled=true;}
         if(e.KeyCode==Keys.Escape){Back();e.Handled=true;}
         if((e.KeyCode==Keys.PageUp||e.KeyCode==Keys.PageDown)&&!(GetFocused(this) is SampleResults)){ScrollPage(e.KeyCode==Keys.PageUp?-1:1);e.Handled=true;}
       };
-      UpdateHeader();Navigate(sections.Contains(HomePrefs.Landing)?HomePrefs.Landing:"Home");FitNavigation();
+      UpdateHeader();Navigate(Migration.FirstRun?"Discovery":sections.Contains(HomePrefs.Landing)?HomePrefs.Landing:"Home");FitNavigation();
     }
     void StartConsoleServices(bool signIn) {
       status.Interval=Math.Max(1500,Math.Min(10000,prefs.PollMilliseconds));
       cpuSample=cpu.Sample();status.Start();controller.Enabled=ContainsFocus;
       RefreshStatus(true);Refresh(false);RefreshRecent();
+      if(current!="Sound Library")Safe(()=>{if(sampleIndex.Locations().Any(l=>l.Enabled))StartIndex(false);});
       string[] args=Environment.GetCommandLineArgs();
       if(args.Length==1||signIn||args.Contains("--workstation")||args.Contains("--return"))SetupTray();
     }
@@ -420,7 +423,7 @@ namespace Sonus {
     void SetupTray() {
       trayMenu = new SessionMenu();
       trayMenu.Items.Add(ReturnShortcut.Name, null, (s,e) => ReturnToSonus());
-      trayMenu.Items.Add("Quit Session Deck Beta 3", null, (s,e) => Close());
+      trayMenu.Items.Add("Quit Session Deck Beta 4", null, (s,e) => Close());
       tray = new NotifyIcon { Icon = Icon, Text = BuildIdentity.Name, ContextMenuStrip = trayMenu, Visible = true };
       tray.DoubleClick += (s,e) => ReturnToSonus();
     }
@@ -633,7 +636,7 @@ namespace Sonus {
       if(InLab(page))StartProject();
       if(InLab(current))Safe(SaveRecovery);
       rememberEdit?.Invoke();rememberEdit=null;
-      if(pageJobs!=null){pageJobs.Cancel();pageJobs.Dispose();pageJobs=null;}
+      if(pageJobs!=null){pageJobs.Cancel();pageJobs.Dispose();pageJobs=null;}else if(activeSampleJob!=null)activeSampleJob.Cancel();
       if(activeSampleJob!=null)activeSampleJob=null;
       StopPreview();
       if(InLab(page))pageJobs=new CancellationTokenSource();
@@ -652,6 +655,7 @@ namespace Sonus {
         FitLibraryViewport();
         switch (page) {
           case "Home": SetupHome(); break;
+          case "Discovery": DiscoveryPage(); break;
           case "Studio": ApplicationPage(false); break;
           case "Instruments": ApplicationPage(true); break;
           case "Projects": ProjectPage(); break;
@@ -680,19 +684,22 @@ namespace Sonus {
       else if(InLab(page)&&labScroll.ContainsKey(page))body.ScrollBy(labScroll[page]+body.AutoScrollPosition.Y);
     }
     async void Refresh(bool manual) {
-      if (busy) return;
+      if (busy) {refreshQueued|=manual;return;}
       busy = true;
       if (manual) message.Text = "Checking applications and plug-ins…";
       try {
         var snapshot = Core.Json.Deserialize<Preferences>(Core.Json.Serialize(prefs));
-        var result = await Task.Run(() => Tuple.Create(Core.Discover(snapshot), Core.PluginPaths(snapshot).ToArray()));
+        var result = await Task.Run(() => Tuple.Create(Core.Discover(snapshot), Core.PluginPaths(snapshot).ToArray(), DiscoveryReport.Scan(snapshot,sampleIndex)));
         if (IsDisposed) return;
-        bool changed = !apps.Select(a => a.Name + a.Executable + a.Version).SequenceEqual(result.Item1.Select(a => a.Name + a.Executable + a.Version))
+        inventory=result.Item3;
+        WatchResources(snapshot);
+        bool firmwareChanged=Firmware.SetInventory(inventory);
+        bool changed = firmwareChanged||!apps.Select(a => a.Name + a.Executable + a.Version).SequenceEqual(result.Item1.Select(a => a.Name + a.Executable + a.Version))
           || !plugins.SequenceEqual(result.Item2);
         apps = result.Item1; plugins = result.Item2; discoveryKnown=true;discoveryFailed=false;
-        if(changed||manual) {
+        if(changed||manual||current=="Discovery") {
           if(current=="Home")RefreshHomeWhenIdle();
-          else if(current=="Studio"||current=="Instruments"||current=="Install Center")Navigate(current);
+          else if(current=="Discovery"||current=="Firmware"&&firmwareChanged||current=="Studio"||current=="Instruments"||current=="Install Center")Navigate(current);
         }
         if (manual) message.Text = "Application discovery complete";
       } catch(Exception error) {
@@ -702,7 +709,7 @@ namespace Sonus {
           RefreshHomeWhenIdle();
           message.Text="Discovery failed. Select Refresh discovery to retry.";
         }
-      } finally {busy=false;scanned=DateTime.UtcNow;}
+      } finally {busy=false;scanned=DateTime.UtcNow;if(refreshQueued&&!IsDisposed){refreshQueued=false;Refresh(true);}}
     }
     async void RefreshStatus(bool initial=false) {
       if(backgroundStatusBusy||(!initial&&(DateTime.UtcNow-statusRead).TotalSeconds<12))return;
@@ -726,7 +733,9 @@ namespace Sonus {
       if(current=="Performance"&&gpu!=null)gpuSample=gpu.Sample();
       UpdateMetrics();
       if(current=="Audio")UpdateAudioMeters();
-      if((DateTime.UtcNow-scanned).TotalMinutes>=5)Refresh(false);
+      if(!busy&&resourceUpdates.Ready&&(DateTime.UtcNow-scanned).TotalSeconds>=15){
+        resourceUpdates.Drain(out _);Refresh(false);
+      }else if((DateTime.UtcNow-scanned).TotalMinutes>=5)Refresh(false);
     }
     void ShowStartupSurface() {
       startupSurface=new StudioArtwork(true) { Dock=DockStyle.Fill };

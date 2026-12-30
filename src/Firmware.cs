@@ -14,18 +14,23 @@ namespace Sonus {
     internal static readonly string Library = Path.Combine(Core.Root,"firmware");
     internal static readonly string Imports = Path.Combine(Core.UserData,"Firmware","Imports");
     internal static readonly string States = Path.Combine(Core.UserData,"Firmware","States");
-    internal static readonly string Live = Path.Combine(Core.Root,"packages","music-tools",
+    internal static readonly string DefaultLive = Path.Combine(Core.Root,"packages","music-tools",
       "fm1-emu-0.5.1-windows-x86_64","fm1-emu-0.5.1-windows-x86_64","fm1-live.exe");
     internal static void VerifyRuntime(string path,string expected) {
       if(!Core.IsExecutable(path)||!String.Equals(Hash(path),expected,StringComparison.OrdinalIgnoreCase))
-        throw new InvalidDataException("The FM-1 emulation runtime is missing or differs from the verified release. Repair Session Deck before continuing.");
+        throw new InvalidDataException("The FM-1 emulation runtime is missing or differs from the verified release. Locate the supported engine under Settings → Discovery & import.");
     }
     internal const string LiveHash="4FBC833031A71E1603C97A25C1B212D53767D909F656D45133F893B58A951E5E";
+    internal static string Live=DefaultLive;
+    static string[] available;
+    internal static bool SetInventory(DiscoveryReport report){
+      bool changed=available==null||!available.SequenceEqual(report.FirmwareFiles)||Live!=(report.Runtime??DefaultLive);
+      available=report.FirmwareFiles;Live=report.Runtime??DefaultLive;
+      return changed;
+    }
     internal static string[] Packages(bool includeCatalog=true) {
-      var discovered=includeCatalog?FirmwareCatalog.Read().Select(FirmwareCatalog.PathFor).Where(p=>p!=null):Enumerable.Empty<string>();
-      return Core.Children(Library).Concat(Core.Children(Imports)).Concat(discovered).Distinct(StringComparer.OrdinalIgnoreCase)
-        .Where(path=>File.Exists(path)&&Path.GetExtension(path).Equals(".fwsc",StringComparison.OrdinalIgnoreCase))
-        .OrderBy(path=>Path.GetFileName(path),StringComparer.OrdinalIgnoreCase).ToArray();
+      if(available!=null)return available.Where(File.Exists).ToArray();
+      return DiscoveryReport.Packages(Core.Children(Library).Concat(Core.Children(Imports)),out _);
     }
     internal static string Identity(string path) {
       using(var input=File.OpenRead(path)) {
@@ -127,11 +132,11 @@ namespace Sonus {
       var query=Search("Search firmware, version or developer");
       var list=Results("FM-1 firmware library",248);
       var library=FirmwareCatalog.Read();
-      var installed=library.Select(item=>new {Item=item,Path=FirmwareCatalog.PathFor(item)}).ToArray();
+      var installed=library.Select(item=>new {Item=item,Path=Firmware.Packages().FirstOrDefault(f=>String.Equals(f,FirmwareCatalog.PathFor(item),StringComparison.OrdinalIgnoreCase))}).ToArray();
       var known=installed.Where(item=>item.Path!=null).Select(item=>item.Path).ToArray();
       var local=Firmware.Packages(false).Where(path=>!known.Contains(path,StringComparer.OrdinalIgnoreCase)).Select(path=>{
         string identity;
-        try {identity=Firmware.Identity(path);}catch(IOException){identity="Invalid package";}catch(UnauthorizedAccessException){identity="Inaccessible package";}
+        try {identity=Firmware.Identity(path);}catch(InvalidDataException){identity="Invalid package";}catch(IOException){identity="Invalid package";}catch(UnauthorizedAccessException){identity="Inaccessible package";}
         return new Entry(Firmware.DisplayName(path),identity+" · Local import",path,"Experimental");
       }).ToArray();
       var files=Firmware.Packages();
@@ -186,12 +191,18 @@ namespace Sonus {
       Actions(Do("Play selected firmware",play),Do("Import .fwsc…",()=>{
         using(var picker=new OpenFileDialog{Title="Choose an authorized FM-1 firmware package",Filter="FM-1 firmware (*.fwsc)|*.fwsc",CheckFileExists=true}) {
           if(picker.ShowDialog(this)!=DialogResult.OK)return;
-          selectedFirmware=Firmware.Import(picker.FileName,Firmware.Imports);Navigate("Firmware");
+          selectedFirmware=Firmware.Import(picker.FileName,Firmware.Imports);Refresh(true);
         }
       }),Do("Toggle favorite",()=>{
         var entry=list.SelectedItem as Entry;
         if(entry!=null&&entry.Path!=null){selectedFirmware=entry.Path;ToggleFavorite(FavoriteKey("firmware",entry.Path));Navigate("Firmware");}
-      }),Do("Refresh devices and files",()=>Navigate("Firmware")));
+      }),Do("Refresh devices and files",()=>{Navigate("Firmware");Refresh(true);}));
+      Actions(Do("FM-1 folders & runtime",()=>Navigate("Discovery")),Do("Package details",()=>{
+        var entry=list.SelectedItem as Entry;
+        if(entry==null||entry.Path==null)return;
+        var hash=Firmware.Hash(entry.Path);
+        MessageBox.Show(this,Firmware.Identity(entry.Path)+"\\n"+entry.Path+"\\nSHA-256 "+hash+"\\nHeader checked. Compatibility requires the correct runtime.","Package details");
+      }));
       Actions(Do("Audio output settings",()=>Core.Open("ms-settings:sound")),Do("Connected devices",()=>Navigate("Audio")),
         Do("FM-1 package files",()=>Core.Open(Firmware.Library)),Do("Saved settings",()=>{Directory.CreateDirectory(Firmware.States);Core.Open(Firmware.States);}),
         Do("Compatibility guide",()=>Core.Open(Path.Combine(Core.Root,"docs","PORTABLE-MUSIC.md"))));
@@ -215,7 +226,8 @@ namespace Sonus {
       bool realSession=stateFolder==null;
       try {
         Firmware.Identity(path);
-        Firmware.VerifyRuntime(Firmware.Live,Firmware.LiveHash);
+        string verifiedEngine=Firmware.Live;
+        Firmware.VerifyRuntime(verifiedEngine,Firmware.LiveHash);
         if(midi!="all"&&midi!="none"&&!Midi.Inputs().Contains(midi,StringComparer.OrdinalIgnoreCase))
           throw new InvalidOperationException("The selected MIDI input is disconnected. Reconnect it or select another input.");
         if(firmwareProcess==null&&stateFolder==null) {
@@ -251,7 +263,8 @@ namespace Sonus {
         StopPreview();
         string chip=FirmwareCatalog.Read().Where(item=>!item.LocalCore&&String.Equals(FirmwareCatalog.PathFor(item),path,StringComparison.OrdinalIgnoreCase))
           .Select(item=>item.Chip).FirstOrDefault(value=>value=="p25q80"||value=="uc25hq80");
-        var info=new ProcessStartInfo(Firmware.Live) {
+        Firmware.VerifyRuntime(verifiedEngine,Firmware.LiveHash);
+        var info=new ProcessStartInfo(verifiedEngine) {
           Arguments="--fwsc "+Firmware.Quote(path)+" --midi "+Firmware.Quote(midi)+" --flash "+Firmware.Quote(state)+
             " --midi-ch "+Math.Max(0,Math.Min(16,prefs.FirmwareMidiChannel))+" --mhz "+FirmwareClock(path)+(chip==null?"":" --flash-chip "+chip),
           RedirectStandardError=true,UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=stateFolder

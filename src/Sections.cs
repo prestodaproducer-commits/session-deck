@@ -141,7 +141,7 @@ namespace Sonus {
       foreach(var app in catalog) {
         string mark; if(!AppMarks.TryGetValue(app.Name,out mark))mark="APP";
         bool running=app.Installed&&IsApplicationRunning(app.Executable);
-        string status=running?"Running · switch":app.Installed?"Installed · open":"Not installed · setup";
+        string status=running?"Running · switch":app.Installed?(app.Source=="Manual"?"Registered":"Installed")+" · "+app.Version:"Not installed · setup";
         if(Favorite(FavoriteKey("app",app.Name)))status="★ "+status;
         var tile=Tile(grid,app.Name,status,mark,()=>{if(app.Installed)LaunchApp(app);else Navigate("Install Center");},
           app.Name=="Reason"?Theme.Violet:Theme.Cyan);
@@ -229,7 +229,10 @@ namespace Sonus {
       }),Do("Toggle favorite",()=>{
         var entry=results.SelectedItem as Entry;
         if(entry!=null){bool added=ToggleFavorite(FavoriteKey("instrument",entry.App!=null?entry.App.Name:entry.Path));filter();message.Text=added?"Instrument added to favorites.":"Instrument removed from favorites.";}
-      }),Do("Refresh plug-ins",()=>Refresh(true)),Do("Plug-in locations",()=>Navigate("Settings")));
+      }),Do("Refresh plug-ins",()=>Refresh(true)),Do("Plug-in locations",()=>Navigate("Discovery")),Do("Show location",()=>{
+        var entry=results.SelectedItem as Entry;
+        if(entry!=null&&entry.Path!=null)Core.Open(Path.GetDirectoryName(entry.Path));
+      }));
       Line(plugins.Length==0?"No hosted plug-in files detected.":"File inventory only. A compatible host determines format and availability.");
     }
     sealed class Entry {
@@ -331,13 +334,13 @@ namespace Sonus {
       string path=Path.Combine(root,name);Core.CheckOutput(path);Directory.CreateDirectory(path);Core.Open(path);
     }
     void Register() {RegisterApplication(false);}
-    void RegisterApplication(bool instrument) {
+    void RegisterApplication(bool instrument,string catalogName=null) {
       using(var picker=new OpenFileDialog{Filter="Windows applications (*.exe)|*.exe",CheckFileExists=true}) {
         if(picker.ShowDialog(this)!=DialogResult.OK)return;
-        string file=picker.FileName, name=Ask("Register application","Application name",Path.GetFileNameWithoutExtension(file));
+        string file=picker.FileName, name=catalogName??Ask("Register application","Application name",Path.GetFileNameWithoutExtension(file));
         if(String.IsNullOrWhiteSpace(name))return;
         var version=FileVersionInfo.GetVersionInfo(file);
-        prefs.Applications.RemoveAll(a=>String.Equals(a.Executable,file,StringComparison.OrdinalIgnoreCase));
+        prefs.Applications.RemoveAll(a=>String.Equals(a.Executable,file,StringComparison.OrdinalIgnoreCase)||String.Equals(a.Name,name,StringComparison.OrdinalIgnoreCase));
         prefs.Applications.Add(new MusicApp{Name=name,Executable=file,Publisher=version.CompanyName,Version=version.FileVersion,Mode=instrument?"Standalone instrument":"Standalone"});
         Core.Save(prefs);Refresh(true);
       }

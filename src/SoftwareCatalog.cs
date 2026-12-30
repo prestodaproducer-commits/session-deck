@@ -82,8 +82,8 @@ namespace Sonus {
   internal sealed partial class Launcher {
     string softwareCategory="Featured";
     string softwareSelected;
-    bool softwareChanging;
-    internal static readonly string[] SoftwareFilters={"Featured","Installed","Updates","Free Software","Open Source","DAWs","Synthesizers","Instruments","Drum Machines","Samplers","Effects","Plugin Hosts","Audio Utilities","MIDI Utilities","Sample Libraries","Vendor Managers","FM-1 Firmware","Commercial Software","Trials","Favorites","Download Queue","Dependencies"};
+
+    internal static readonly string[] SoftwareFilters={"Featured","Installed","Updates","Free Software","Open Source","DAWs","Synthesizers","Instruments","Drum Machines","Samplers","Effects","Plugin Hosts","Audio Utilities","MIDI Utilities","Sample Libraries","Vendor Managers","FM-1 Firmware","Commercial Software","Trials","Favorites","Dependencies"};
 
     MusicApp InstalledSoftware(SoftwareRecord record){
       return apps.FirstOrDefault(app=>app.Installed&&String.Equals(app.Name,record.Name,StringComparison.OrdinalIgnoreCase));
@@ -94,8 +94,9 @@ namespace Sonus {
       if(app!=null&&Version.TryParse(app.Version,out installed)&&Version.TryParse(record.Version,out currentVersion)&&installed<currentVersion)
         return "Update available";
       if(app!=null||SoftwareCatalog.Portable(state))return "Installed";
+      if(prefs.Applications.Any(a=>a.Name==record.Name&&!a.Installed))return "Temporarily unavailable";
       if(state!=null)return state.State??"Unverified";
-      if(record.Review==null||record.Review.StartsWith("Publisher link queued",StringComparison.Ordinal))return "Unverified";
+      if(record.Review==null||record.Review.StartsWith("Publisher link queued",StringComparison.Ordinal))return "Not detected";
       return record.DownloadUrl!=null?"Available":"Publisher workflow";
     }
     bool FilterSoftware(SoftwareRecord record,SoftwareQueueState state,string filter){
@@ -125,21 +126,11 @@ namespace Sonus {
         var item=software.Single(x=>x.Id==row.Path);
         Uri url;if(Uri.TryCreate(item.DownloadPage,UriKind.Absolute,out url)&&url.Scheme==Uri.UriSchemeHttps)Core.Open(url.AbsoluteUri);
         else throw new IOException("The official source requires manual review before opening.");
-      }),Do("Queue verified download",()=>{
+      }),Do("Locate installed app",()=>{
         var row=results.SelectedItem as Entry;if(row==null)return;
         var item=software.Single(x=>x.Id==row.Path);
-        if(String.IsNullOrWhiteSpace(item.DownloadUrl)||String.IsNullOrWhiteSpace(item.SHA256)){
-          message.Text="Use the official publisher workflow for this product.";return;
-        }
-        if(InstalledSoftware(item)!=null&&SoftwareStatus(item,null)!="Update available"){message.Text="The application is already installed.";return;}
-        RunSoftware("Add",row.Path,true);
-      }),Do("Use existing package…",()=>{
-        var row=results.SelectedItem as Entry;if(row==null)return;
-        using(var dialog=new OpenFileDialog{Title="Choose an existing installer",CheckFileExists=true}){
-          if(Directory.Exists(prefs.InstallerFolder))dialog.InitialDirectory=prefs.InstallerFolder;
-          if(dialog.ShowDialog(this)==DialogResult.OK)RunSoftware("Add",row.Path,true,dialog.FileName);
-        }
-      }),Do("Toggle favorite",()=>{
+        RegisterApplication(Core.InstrumentCategory(item.Category),item.Name);
+      }),Do("Discovery folders",()=>Navigate("Discovery")),Do("Toggle favorite",()=>{
         var row=results.SelectedItem as Entry;if(row!=null){ChangeHomeFavorite(FavoriteKey("software",row.Path));Navigate("Install Center");}
       }),Do("Launch installed app",()=>{
         var row=results.SelectedItem as Entry;if(row==null)return;
@@ -147,13 +138,8 @@ namespace Sonus {
         if(app!=null){LaunchApp(app);return;}
         throw new IOException("No standalone executable is verified. Open hosted plugins through Instrument Mode.");
       }));
-      Actions(Do("Pause download",()=>{var row=results.SelectedItem as Entry;if(row!=null)RunSoftware("Pause",row.Path,false);}),
-        Do("Retry or resume",()=>{var row=results.SelectedItem as Entry;if(row!=null)RunSoftware("Retry",row.Path,true);}),
-        Do("Cancel download",()=>{var row=results.SelectedItem as Entry;if(row!=null)RunSoftware("Cancel",row.Path,false);}),
-        Do("Refresh installed and queue",()=>Refresh(true)),Do("FM-1 firmware",()=>Navigate("Firmware")));
-      Actions(Do("Installer folder",SelectInstallerFolder),Do("Register application",Register),
-        Do("Open queue evidence",()=>{Directory.CreateDirectory(SoftwareCatalog.Data);Core.Open(SoftwareCatalog.Data);}),
-        Do("Content storage",()=>Navigate("Sound Library")));
+      Actions(Do("Refresh discovery",()=>Refresh(true)),Do("FM-1 firmware",()=>Navigate("Firmware")),
+        Do("Register application",Register),Do("Content storage",()=>Navigate("Sound Library")));
       Line("Internal SSD  ·  "+Core.Capacity(Path.GetPathRoot(Environment.SystemDirectory)));
       Action update=()=>{
         softwareCategory=(string)categories.SelectedItem;
@@ -171,7 +157,8 @@ namespace Sonus {
         softwareSelected=focus.Path;
         var record=software.Single(x=>x.Id==focus.Path);
         var queued=state.FirstOrDefault(x=>x.Id==record.Id);
-        details.Text=record.Name+" · "+record.Vendor+" · "+SoftwareStatus(record,queued)+"\r\n"+
+        var detected=InstalledSoftware(record);
+        details.Text=record.Name+(detected==null?"":" · "+detected.Version+" · "+detected.Source)+" · "+record.Vendor+" · "+SoftwareStatus(record,queued)+"\r\n"+
           record.Description+"\r\n"+record.License+" · "+record.Account+" · "+(record.Architecture??"Windows architecture pending")+"\r\n"+
           "Download "+SizeLabel(record.DownloadSize)+"  /  Installed "+SizeLabel(record.EstimatedInstalledBytes)+"  /  "+record.InstallerType+"\r\n"+
           (queued==null?record.Compatibility:queued.Detail);
@@ -179,25 +166,6 @@ namespace Sonus {
       categories.SelectedIndexChanged+=(s,e)=>update();
       search.TextChanged+=(s,e)=>update();
       update();
-    }
-    async void RunSoftware(string action,string id,bool work,string file=null){
-      if(Core.Isolated){message.Text="Updates and installation are disabled in the isolated candidate.";return;}
-      if(softwareChanging){message.Text="A queue request is in progress.";return;}
-      softwareChanging=true;
-      try{
-        string script=Path.Combine(Core.Root,"scripts","SoftwareQueue.ps1");
-        string shell=Path.Combine(Environment.SystemDirectory,"WindowsPowerShell","v1.0","powershell.exe");
-        var arguments="-NoProfile -File "+Firmware.Quote(script)+" -Action "+action+" -Id "+Firmware.Quote(id)+(file==null?"":" -Existing "+Firmware.Quote(file));
-        var info=new ProcessStartInfo(shell,arguments){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true};
-        using(var request=Process.Start(info)){
-          var errors=request.StandardError.ReadToEndAsync();
-          await Task.Run(()=>request.WaitForExit());
-          if(request.ExitCode!=0)throw new IOException((await errors).Trim());
-        }
-        if(work)using(var manager=Process.Start(new ProcessStartInfo(shell,"-NoProfile -File "+Firmware.Quote(script)+" -Action Work"){UseShellExecute=false,CreateNoWindow=true})){}
-        if(!IsDisposed&&current=="Install Center"){Navigate("Install Center");message.Text="Queue updated. Refresh to read the latest worker status.";}
-      }catch(Exception error){Core.Log(error);if(!IsDisposed)message.Text=error.Message;}
-      finally{softwareChanging=false;}
     }
   }
 }

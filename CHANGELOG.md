@@ -4,6 +4,18 @@
 
 No further release announced.
 
+## 1.1.0-beta.4 · Discovery and optional migration · 30 December 2026
+
+- **Added** · Optional first-run discovery finds supported music apps, plug-in candidates and verified FM-1 runtimes. Choose sample and firmware folders yourself. Import compatible settings, projects and the Library index from an earlier public beta with a recoverable backup.
+- **Improved** · Install Center can associate a product with a trusted local executable. Custom instrument and plug-in folders supplement Windows registration records, Start shortcuts and standard paths. The scanner inspects candidates without loading plug-ins or launching discovered apps.
+- **Sample Lab** · Explicit folder selection, debounced local file change notifications, unchanged-row handling, volume-aware reconnection and metadata-preserving observed renames. Keep using Relink for missing or ambiguous sources.
+- **FM-1** · Choose an engine or runtime folder, reference .fwsc folders, inspect a package and explicitly activate it. The engine hash and Native Mode compatibility requirements remain unchanged.
+- **Upgrade** · Save your work, back up Data and quit all editions. Beta 4 has its own folder and Start entry. On first launch choose a verified earlier public installation to import, or skip to start fresh. Import replaces the active Beta 4 data set after retaining the previous destination in MigrationBackups. External audio stays in place. Use Start to return to a prior edition.
+- **Preserved** · The single desktop return link, single-press Native Mode controls and prior releases remain available.
+- **Limits** · The installer is unsigned. Production certification remains on HOLD and the updater is disabled. Automated checks do not establish physical touch or audio performance. Hardware controls, docking, scaling, external interfaces, ASIO, MIDI, sustained recording, storage and third-party compatibility remain partially qualified.
+
+[Release notes and checksums](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.4) · [Beta 3 archive](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.3) · [Import and recovery guide](docs/DISCOVERY.md)
+
 ## 1.1.0-beta.3 · One desktop return shortcut · 30 December 2026
 
 - **Fixed** · Install, Repair and Create desktop return shortcut now use one Return to Session Deck shortcut. It opens the edition that last created or repaired it. Recognized older per-user return links are consolidated. Unrelated links stay in place. The Start menu keeps a separate entry for each version.

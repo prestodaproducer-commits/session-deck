@@ -10,17 +10,17 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Windows.Forms;
 using Folder=System.Environment.SpecialFolder;
-[assembly:AssemblyTitle("Session Deck Mod Beta 3 Setup")]
-[assembly:AssemblyProduct("Session Deck Mod Beta 3")]
+[assembly:AssemblyTitle("Session Deck Mod Beta 4 Setup")]
+[assembly:AssemblyProduct("Session Deck Mod Beta 4")]
 [assembly:AssemblyCompany("Unofficial local build")]
 [assembly:AssemblyCopyright("Copyright © 2026 Black Eclipse Software LLC. All rights reserved.")]
-[assembly:AssemblyFileVersion("1.1.0.11")]
-[assembly:AssemblyInformationalVersion("1.1.0-beta.3+unofficial")]
+[assembly:AssemblyFileVersion("1.1.0.13")]
+[assembly:AssemblyInformationalVersion("1.1.0-beta.4+unofficial")]
 
 // Packaging revision 3. Derived from Beta 1 Setup.cs. A fixture root redirects
 // every shell path for the existing private-desktop tests. No command-line mode.
 sealed class Setup {
- const string Product="Session Deck Mod Beta 3", Channel=" (Unofficial)";
+ const string Product="Session Deck Mod Beta 4", Channel=" (Unofficial)";
  static readonly string[] Files={@"build\DeckMod.exe","Guide.html",@"config\applications.json",@"config\software-catalog.json","NAudio-LICENSE.txt","Microsoft-LICENSE.txt",@"docs\AUDIO.md",@"docs\AUDIO-MIDI.md",@"docs\CONTROLLERS.md",@"docs\PORTABLE-MUSIC.md",@"docs\FIRMWARE-LIBRARY.md",@"docs\RECOVERY.md","Microsoft-Package-Notices.txt","LICENSE.txt","ModPackage.txt"};
  readonly string root,exe,legacy;
  readonly string[] links;
@@ -39,7 +39,7 @@ sealed class Setup {
      Require(!String.IsNullOrWhiteSpace(path)&&Path.IsPathRooted(path)&&!path.StartsWith(@"\\"),"A local Windows profile is required.");
      return path;
    }
-   root=Path.Combine(Special(Folder.LocalApplicationData),"SessionDeck-Beta3-Mod");
+   root=Path.Combine(Special(Folder.LocalApplicationData),"SessionDeck-Beta4-Mod");
    legacy=Path.Combine(fixture??Path.GetPathRoot(Environment.SystemDirectory),"SONUS-DECK");
    exe=Path.Combine(root,Files[0]);
    links=new[]{Path.Combine(Special(Folder.Programs),Product+Channel+".lnk"),Path.Combine(Special(Folder.DesktopDirectory),Sonus.ReturnShortcut.Name+".lnk")};
@@ -66,7 +66,7 @@ sealed class Setup {
  bool Owned {get{return File.Exists(Target(Marker))&&Match(Target(Marker),Marker);}}
  void CheckPaths(){
    foreach(string p in Files.Select(f=>Path.Combine(root,f)).Concat(links).Concat(new[]{Path.Combine(root,"Data")}))Plain(p);
-   Require(!Mutex.TryOpenExisting(@"Local\SessionDeck.ModBeta3.Launcher",out var running),"Close Session Deck Mod Beta 3, including the tray, first.");
+   Require(!Mutex.TryOpenExisting(@"Local\SessionDeck.ModBeta4.Launcher",out var running),"Close Session Deck Mod Beta 4, including the tray, first.");
  }
  internal string Install(){
    CheckPaths();
@@ -97,7 +97,7 @@ sealed class Setup {
    }catch{
     created.Reverse();foreach(var f in created)File.Delete(f);throw;
    }
-   return "Ready. Open Session Deck Mod Beta 3 (Unofficial) from Start. Save this installer for repair or removal.";
+   return "Ready. Open Session Deck Mod Beta 4 (Unofficial) from Start. Save this installer for repair or removal.";
  }
  internal string Remove(){
    CheckPaths();
@@ -113,20 +113,20 @@ sealed class Setup {
  [STAThread] static int Main(){
    Application.EnableVisualStyles();
    try{
-    using(var gate=new Mutex(true,@"Local\SessionDeck.ModBeta3.Setup",out var first)){
+    using(var gate=new Mutex(true,@"Local\SessionDeck.ModBeta4.Setup",out var first)){
      if(!first)return 1;
      var setup=new Setup(null);
      bool present=setup.Owned;
      using(var window=new Form{Text=Product+Channel+" Setup",Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath),ClientSize=new Size(640,340),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,AutoScaleDimensions=new SizeF(96,96),AutoScaleMode=AutoScaleMode.Dpi,BackColor=Color.FromArgb(40,37,34),ForeColor=Color.FromArgb(241,237,231),Font=new Font("Segoe UI",11)}){
       var logo=new PictureBox{Left=28,Top=25,Width=48,Height=48,Image=new Icon(window.Icon,48,48).ToBitmap()};
       var title=new Label{Left=92,Top=29,Width=520,Height=48,Text=Product+Channel,Font=new Font("Segoe UI",20,FontStyle.Bold)};
-      var info=new Label{Left=28,Top=90,Width=586,Height=164,Text=(present?"Mod package detected. Repair checks files and restores missing items. Removal keeps your data and settings.":"Install Session Deck with Sample Lab and add Start and desktop shortcuts for this account.")+"\n\nWindows 11 x64   /   .NET Framework 4.8   /   Allow 10 MB\n%LOCALAPPDATA%\\SessionDeck-Beta3-Mod\nSign-in and wallpaper stay unchanged. No administrator required."};
-      var install=new Button{Text=present?"Repair Beta 3":"Install Beta 3",BackColor=Color.FromArgb(237,96,0),ForeColor=Color.Black,FlatStyle=FlatStyle.Flat,Left=28,Top=262,Width=205,Height=54};
-      var remove=new Button{Text="Remove Beta 3",Left=248,Top=262,Width=185,Height=54,FlatStyle=FlatStyle.Flat,Enabled=present};
+      var info=new Label{Left=28,Top=90,Width=586,Height=164,Text=(present?"Mod package detected. Repair checks files and restores missing items. Removal keeps your data and settings.":"Install Session Deck with Sample Lab and add Start and desktop shortcuts for this account.")+"\n\nWindows 11 x64   /   .NET Framework 4.8   /   Allow 10 MB\n%LOCALAPPDATA%\\SessionDeck-Beta4-Mod\nSign-in and wallpaper stay unchanged. No administrator required."};
+      var install=new Button{Text=present?"Repair Beta 4":"Install Beta 4",BackColor=Color.FromArgb(237,96,0),ForeColor=Color.Black,FlatStyle=FlatStyle.Flat,Left=28,Top=262,Width=205,Height=54};
+      var remove=new Button{Text="Remove Beta 4",Left=248,Top=262,Width=185,Height=54,FlatStyle=FlatStyle.Flat,Enabled=present};
       var cancel=new Button{Text="Cancel",Left=448,Top=262,Width=164,Height=54,FlatStyle=FlatStyle.Flat,DialogResult=DialogResult.Cancel};
       window.Controls.AddRange(new Control[]{logo,title,info,install,remove,cancel});window.CancelButton=cancel;
       Action<bool> run=uninstall=>{
-       if(uninstall&&MessageBox.Show(window,"Remove Beta 3 and keep your data?",Product,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+       if(uninstall&&MessageBox.Show(window,"Remove Beta 4 and keep your data?",Product,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
        window.Enabled=false;window.UseWaitCursor=true;window.Update();
        try{string message=uninstall?setup.Remove():setup.Install();MessageBox.Show(message,Product);window.Close();}
        catch(Exception ex){MessageBox.Show(ex.Message,Product);Environment.ExitCode=1;window.Close();}

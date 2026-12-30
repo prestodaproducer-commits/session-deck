@@ -32,7 +32,7 @@ See [licenses](THIRD_PARTY_NOTICES.md) and [offline restore and debugging](docs/
 
 ## First run and empty library
 
-Smoke.ps1 starts the actual EXE in handheld and Sample Lab test modes. It saves a new preference, reloads it, checks a new empty SQLite library and runs synthetic scan, edit, recovery and export cases. It compares 15 setup resources without installing anything. Expect three PASS lines. Hardware-specific historical fixture modes such as --test-home need additional test assets and are outside this suite.
+Smoke.ps1 starts the actual EXE in handheld, discovery and Sample Lab test modes. It saves a new preference, reloads it, checks a new empty SQLite library and runs synthetic scan, edit, recovery and export cases. It compares 15 setup resources without installing anything. Expect three PASS lines. Hardware-specific historical fixture modes such as --test-home need additional test assets and are outside this suite.
 
 To open the interactive app, launch **out/build/DeckMod.exe** in your test profile. Keep its parent directory intact. The initial run uses the Preferences constructor in src/Core.cs. Saving writes out/Data/preferences.json. A minimal configuration example is an empty JSON object ({}). The supplied catalogs live in config. No configuration file is needed to start.
 
@@ -59,12 +59,12 @@ Try this example once on a fresh, disposable clone **before** creating out/dist.
 
 ~~~powershell
 $edits = @{
-  'src/BuildIdentity.cs' = @{'Session Deck Beta 3 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
+  'src/BuildIdentity.cs' = @{'Session Deck Beta 4 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
   'src/ConsoleDesign.cs' = @{'Color.FromArgb(237,96,0)'='Color.FromArgb(0,125,140)'}
   'src/Brand.cs' = @{'DrawRectangle(p,11,11,14,14)'='DrawEllipse(p,11,11,14,14)'}
-  'src/Launcher.cs' = @{'SessionDeck.ModBeta3'='StudioTest.ModBeta3'}
-  'build/ModPackage.txt' = @{'Session Deck Beta 3'='Studio Test Beta 3'}
-  'build/Setup.cs' = @{'SessionDeck.ModBeta3'='StudioTest.ModBeta3'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 3'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta3-Mod'='StudioTest-Beta3'}
+  'src/Launcher.cs' = @{'SessionDeck.ModBeta4'='StudioTest.ModBeta4'}
+  'build/ModPackage.txt' = @{'Session Deck Beta 4'='Studio Test Beta 4'}
+  'build/Setup.cs' = @{'SessionDeck.ModBeta4'='StudioTest.ModBeta4'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 4'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta4-Mod'='StudioTest-Beta4'}
 }
 foreach($file in $edits.Keys){
     $code = Get-Content -LiteralPath $file -Raw
@@ -82,3 +82,6 @@ foreach($file in $edits.Keys){
 Check that the compiled product is Studio Test (Unofficial) and setup identifies Studio Test. The neutral art in src/Brand.cs is MIT licensed. See [modding](docs/MODDING.md) for original icons, themes, shortcut names and wallpaper. Set your version in src/BuildIdentity.cs and build/Setup.cs. Keep AssemblyFileVersion numeric and use AssemblyInformationalVersion for the human-readable version. Product and Channel determine the Start entry. The shared desktop name lives in src/ReturnShortcut.cs. For a separate product, also isolate the migration rules and update tests/ReturnShortcut.ps1 to match your own name and paths. Use a distinct publisher. No official image is read by the build.
 
 Share the verified ZIP or optional installer with its matching checksum, copyright, [MIT terms](LICENSE) and dependency notices. Publish under your own account with accurate version and test scope. Respect [reserved artwork](BRANDING.md). Never upload a working directory, test reports containing local paths or an official signature. The build is independently repeatable. Exact reproduction of official binaries or identical ZIP timestamps is not claimed.
+
+
+[Discovery, safe migration and automated test notes](docs/DISCOVERY.md)

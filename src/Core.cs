@@ -27,6 +27,11 @@ namespace Sonus {
         public List<string> RecentApps { get; set; }
         public string ProjectLocation { get; set; }
         public string VolumeId { get; set; }
+        public List<string> AppFolders {get;set;} = new List<string>();
+        public List<string> PluginFolders {get;set;} = new List<string>();
+        public List<string> FirmwareFolders {get;set;} = new List<string>();
+        public List<string> RuntimeFolders {get;set;} = new List<string>();
+        public string RuntimePath {get;set;}
         public string Vst2 { get; set; }
         public string FirmwareMidi { get; set; }
         public int FirmwareMidiChannel { get; set; }
@@ -83,7 +88,7 @@ namespace Sonus {
         public string Icon { get { return Executable; } }
     }
 
-    internal static class Core {
+    internal static partial class Core {
         // Only the evaluation wrapper enables these guards. Keep normal launcher routes unchanged.
         internal static bool Isolated=false;
         internal static void RequireInstalled(){
@@ -202,88 +207,11 @@ namespace Sonus {
                 }
             }
         }
-        internal static IEnumerable<string> PluginPaths(Preferences preferences) {
-            string userVst3 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Common", "VST3");
-            return new[] { Vst3, userVst3 }.SelectMany(root => Walk(root, 3, 3000)).Where(p => p.EndsWith(".vst3", StringComparison.OrdinalIgnoreCase)&&
-                p.IndexOf(".vst3"+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)<0)
-                .Concat(new[]{Path.Combine(Path.GetDirectoryName(Vst3),"CLAP"),Path.Combine(Path.GetDirectoryName(userVst3),"CLAP")}
-                    .SelectMany(root=>Walk(root,2,2000)).Where(path=>path.EndsWith(".clap",StringComparison.OrdinalIgnoreCase)&&File.Exists(path)))
-                .Concat(Walk(preferences.Vst2, 2, 1000).Where(p => p.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)));
-        }
-
-        internal static MusicApp[] Discover(Preferences preferences, string[] extraDirectories = null) {
-            var applications = Json.Deserialize<MusicApp[]>(File.ReadAllText(Path.Combine(Root, "config", "applications.json")));
-            var installed = new List<Tuple<string, string, string>>();
-            foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
-            foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
-            using (var registry = RegistryKey.OpenBaseKey(hive, view))
-            using (var uninstall = registry.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")) {
-                if (uninstall == null) continue;
-                foreach (string key in uninstall.GetSubKeyNames())
-                using (var app = uninstall.OpenSubKey(key)) {
-                    if (app == null) continue;
-                    string name = Convert.ToString(app.GetValue("DisplayName"));
-                    if (!applications.Any(a => name.StartsWith(a.Name == "Ableton Live 12 Suite" ? "Ableton Live 12" : a.Name, StringComparison.OrdinalIgnoreCase))) continue;
-                    string icon = Convert.ToString(app.GetValue("DisplayIcon"));
-                    var iconPath = Regex.Match(icon, @"^\s*""?(.*?\.exe)(?:""|,|\s|$)", RegexOptions.IgnoreCase);
-                    if (iconPath.Success) installed.Add(Tuple.Create(Environment.ExpandEnvironmentVariables(iconPath.Groups[1].Value), name, Convert.ToString(app.GetValue("DisplayVersion"))));
-                    string location = Environment.ExpandEnvironmentVariables(Convert.ToString(app.GetValue("InstallLocation")));
-                    if (Path.IsPathRooted(location))
-                        foreach (string path in Walk(location, 1, 400).Where(IsExecutable))
-                            installed.Add(Tuple.Create(path, name, Convert.ToString(app.GetValue("DisplayVersion"))));
-                }
-            }
-            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-            object shell = shellType == null ? null : Activator.CreateInstance(shellType);
-            if (shell != null) {
-                try {
-                    foreach (var folder in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
-                    foreach (string shortcut in Walk(Environment.GetFolderPath(folder), 4, 2000).Where(p => p.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))) {
-                        string name = Path.GetFileNameWithoutExtension(shortcut);
-                        if (!applications.Any(a => name.StartsWith(a.Name == "Ableton Live 12 Suite" ? "Ableton Live 12" : a.Name, StringComparison.OrdinalIgnoreCase))) continue;
-                        object link = null;
-                        try {
-                            link = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { shortcut });
-                            string target = Convert.ToString(link.GetType().InvokeMember("TargetPath", System.Reflection.BindingFlags.GetProperty, null, link, null));
-                            if (IsExecutable(target)) installed.Add(Tuple.Create(target, name, ""));
-                        } catch (Exception error) { Log(error); }
-                        finally { if (link != null && Marshal.IsComObject(link)) Marshal.ReleaseComObject(link); }
-                    }
-                } finally { if (Marshal.IsComObject(shell)) Marshal.ReleaseComObject(shell); }
-            }
-            string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string data = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-            var knownDirectories = new[] { Path.Combine(data, "Ableton"), Path.Combine(programs, "Ableton"), Path.Combine(programs, "Image-Line"), Path.Combine(programs, "Scaler Music"), Path.Combine(programs,"Native Instruments"), Path.Combine(programs,"Native Access"), Path.Combine(programs,"LMMS"), Path.Combine(programs,"Audacity"), Path.Combine(programs,"iLok"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),"Arturia","Arturia Software Center"),
-                Path.Combine(programs, "Reason Studios"), Path.Combine(programs, "Propellerhead"), Path.Combine(programs, "Spectrasonics") };
-            foreach(string name in new[]{"Omnisphere","Keyscape","Trilian","Stylus RMX"}){
-                string standalone=Path.Combine(data,"Spectrasonics",name+".exe");
-                if(IsExecutable(standalone))installed.Add(Tuple.Create(standalone,"",""));
-            }
-            foreach (string directory in (extraDirectories ?? new string[0]).Concat(knownDirectories))
-            foreach (string candidate in Walk(directory, 3, 1400).Where(IsExecutable))
-                installed.Add(Tuple.Create(candidate, "", ""));
-            foreach (MusicApp app in applications) {
-                var matches = installed.Where(i => Matches(app.Name, i.Item1)).OrderByDescending(i => VersionOf(i.Item1)).ToArray();
-                if (matches.Length == 0) continue;
-                app.Executable = matches[0].Item1;
-                string registered=matches[0].Item3;
-                string product=FileVersionInfo.GetVersionInfo(app.Executable).ProductVersion;
-                app.Version=app.Name=="Ableton Live 12 Suite"&&!String.IsNullOrWhiteSpace(product)?product:
-                    String.IsNullOrWhiteSpace(registered)?VersionOf(app.Executable).ToString():registered;
-            }
-            return applications.Concat(SoftwareCatalog.Installed()).GroupBy(app=>app.Name,StringComparer.OrdinalIgnoreCase).Select(group=>group.OrderByDescending(app=>app.Installed).First()).Concat((preferences.Applications ?? new List<MusicApp>()).Where(a => a != null && IsExecutable(a.Executable))).ToArray();
-        }
         internal static bool IsExecutable(string path) {
             return !String.IsNullOrWhiteSpace(path) && path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && Path.IsPathRooted(path) && File.Exists(path);
         }
-        static Version VersionOf(string path) {
-            try {
-                var value = FileVersionInfo.GetVersionInfo(path);
-                return new Version(value.FileMajorPart, value.FileMinorPart, value.FileBuildPart, value.FilePrivatePart);
-            } catch (Exception) { return new Version(0, 0); }
-        }
         static bool Matches(string app, string path) {
-            if (!IsExecutable(path)) return false;
+            if (String.IsNullOrEmpty(path)) return false;
             string name = Path.GetFileNameWithoutExtension(path);
             if (app == "Ableton Live 12 Suite") return Regex.IsMatch(name, @"^Ableton Live 12 Suite(?: \d.*)?$", RegexOptions.IgnoreCase);
             if (app == "Reason") return Regex.IsMatch(name, @"^Reason(?: \d+)?$", RegexOptions.IgnoreCase);
