@@ -141,11 +141,17 @@ namespace Sonus {
         }
         Send(a,0x246,1);
         if(log!="A")throw new InvalidOperationException("First contact did not start the note.");
+        // Hold across several input frames. Movement must not retrigger or release.
+        for(int i=0;i<8;i++){
+          System.Threading.Thread.Sleep(25);Send(a,0x245,1);
+          if(log!="A")throw new InvalidOperationException("Sustained note interrupted.");
+        }
         Send(a,0x246,1);Send(a,0x246,2);Send(b,0x246,3);
         Send(a,0x247,1);Send(b,0x24c,3);Send(a,0x247,2);
         Send(a,0x246,1);Send(a,0x245,unchecked((int)0x80000001));
         Send(a,0x201);Send(a,0x202);Send(a,0x203);Send(a,0x215);
-        if(log!="ABbaAaAaAa")throw new InvalidOperationException("Firmware key sequence: "+log);
+        for(int i=0;i<12;i++){Send(b,0x246,3);Send(b,0x247,3);}
+        if(log!="ABbaAaAaAa"+String.Concat(Enumerable.Repeat("Bb",12)))throw new InvalidOperationException("Firmware key sequence: "+log);
       }
     }
     protected override void WndProc(ref Message msg) {

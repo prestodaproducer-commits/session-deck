@@ -14,7 +14,7 @@ namespace Sonus {
     internal static void CreateDesktopReturn() {
       string desktop=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
       if(String.IsNullOrEmpty(desktop))throw new DirectoryNotFoundException("Windows Desktop is unavailable.");
-      var app=new MusicApp { Name="Return to Session Deck Beta 1", Executable=Application.ExecutablePath };
+      var app=new MusicApp { Name="Return to Session Deck Beta 2", Executable=Application.ExecutablePath };
       Set(app,true,desktop,app.Name+".lnk","--workstation --return",app.Executable);
     }
     internal static string Folder {

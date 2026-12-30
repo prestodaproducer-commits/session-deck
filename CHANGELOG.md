@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-- **Fixed in source** · Native FM-1 performance keys now start on first contact and release when the last finger lifts. Rapid repeated mouse presses and canceled touches are handled separately. This change is outside the original Beta 1 ZIP. Classic Mode uses the external emulator’s own input handling.
+No further release announced.
+
+## 1.1.0-beta.2 · FM-1 single-press correction · 30 December 2026
+
+- **Fixed** · FM-1 Native Mode now plays a note on the first press. Hold to sustain and release to stop. The last finger on a key ends its note. Rapid strikes retrigger, and canceled touches release the key. Classic Mode uses the external emulator’s own controls.
+- **Installation** · Beta 2 uses a separate folder and shortcuts. Save projects, finish recordings, back up Data and close Beta 1 before launching Beta 2. Setup leaves Beta 1 intact and does not migrate your library or preferences. Use copies of projects and re-add sample folders. To return, close Beta 2 and open the Beta 1 shortcut.
+- **Licensing** · The installer includes the MIT license for eligible first-party software and retains dependency notices. Official branding is reserved.
+- **Verified in software** · First press, 200 ms hold, release, 12 repeated presses, overlapping contacts, chords, cancellation and mouse capture loss. Synthetic Sample Lab and isolated installer lifecycle checks passed. No new physical qualification.
+- **Limits** · The installer is unsigned. Production certification remains on HOLD and the updater is disabled. Automated checks do not establish physical touch or audio performance. Hardware controls, docking, scaling, external interfaces, ASIO, MIDI, sustained recording, storage and third-party compatibility remain partially qualified.
+
+[Release notes and checksums](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.2) · [Previous Beta 1](https://github.com/prestodaproducer-commits/prestodaproducer-commits.github.io/releases/tag/session-deck-v1.1.0-beta.1)
 
 ## Community and documentation
 

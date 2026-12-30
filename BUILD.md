@@ -2,7 +2,7 @@
 
 # Build and package an unofficial edition
 
-These commands apply to the current **main** branch. The historical source snapshot predates the ZIP script. The launcher includes all ten Sample Lab workspaces. One compiler invocation builds both. The original Beta 1 installer stays separate.
+These commands apply to the current **main** branch. The historical source snapshot predates the ZIP script. The launcher includes all ten Sample Lab workspaces. One compiler invocation builds both. The official installers stay separate.
 
 ## Start on Windows
 
@@ -59,12 +59,12 @@ Try this example once on a fresh, disposable clone **before** creating out/dist.
 
 ~~~powershell
 $edits = @{
-  'src/BuildIdentity.cs' = @{'Session Deck Beta 1 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
+  'src/BuildIdentity.cs' = @{'Session Deck Beta 2 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
   'src/ConsoleDesign.cs' = @{'Color.FromArgb(237,96,0)'='Color.FromArgb(0,125,140)'}
   'src/Brand.cs' = @{'DrawRectangle(p,11,11,14,14)'='DrawEllipse(p,11,11,14,14)'}
-  'src/Launcher.cs' = @{'SessionDeck.ModBeta1'='StudioTest.ModBeta1'}
-  'build/ModPackage.txt' = @{'Session Deck Beta 1'='Studio Test Beta 1'}
-  'build/Setup.cs' = @{'SessionDeck.ModBeta1'='StudioTest.ModBeta1'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta1-Mod'='StudioTest-Beta1'}
+  'src/Launcher.cs' = @{'SessionDeck.ModBeta2'='StudioTest.ModBeta2'}
+  'build/ModPackage.txt' = @{'Session Deck Beta 2'='Studio Test Beta 2'}
+  'build/Setup.cs' = @{'SessionDeck.ModBeta2'='StudioTest.ModBeta2'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 2'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta2-Mod'='StudioTest-Beta2'}
 }
 foreach($file in $edits.Keys){
     $code = Get-Content -LiteralPath $file -Raw

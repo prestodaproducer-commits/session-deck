@@ -1,14 +1,20 @@
 ![Session Deck Amber Showcase · reserved promotional artwork](https://prestodaproducer-commits.github.io/assets/branding/session-deck-amber-showcase.jpg)
 
-# Session Deck · Beta 1
+# Session Deck · Beta 2
 
-**1.1.0-beta.1 · Free public beta · [MIT](LICENSE) · Black Eclipse Software LLC**
+**1.1.0-beta.2 · Free public beta · [MIT](LICENSE) · Black Eclipse Software LLC**
 
 > [!TIP]
-> **[Welcome to Session Deck Beta 1](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
-> Start with the pinned announcement for the download, first steps in Sample Lab, beta limits and community guidelines.
+> **[Session Deck community welcome](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
+> Start with the pinned announcement for first steps, beta limits and community guidelines.
 
 Session Deck is a free, open-source music production interface designed for Steam Deck running Windows, featuring integrated Sample Lab and customizable application management infrastructure.
+
+**What changed in Beta 2** · FM-1 Native Mode now plays a note on the first press. Hold to sustain and release to stop. The last finger on a key ends its note. Rapid strikes retrigger, and canceled touches release the key. Classic Mode uses the external emulator’s own controls.
+
+Beta 2 uses a separate folder and shortcuts. Save projects, finish recordings, back up Data and close Beta 1 before launching Beta 2. Setup leaves Beta 1 intact and does not migrate your library or preferences. Use copies of projects and re-add sample folders. To return, close Beta 2 and open the Beta 1 shortcut.
+
+[Beta 2 release](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.2) · [Earlier Beta 1 release](https://github.com/prestodaproducer-commits/prestodaproducer-commits.github.io/releases/tag/session-deck-v1.1.0-beta.1)
 
 Launch your independently installed tools, pin favorite projects and switch windows. In Sample Lab, index your own samples, audition PCM WAVs, record, edit, chop and warp. Assign slices to pads, generate kits, save projects and snapshots, then export WAV, SFZ or MIDI.
 
@@ -33,8 +39,10 @@ Launch your independently installed tools, pin favorite projects and switch wind
 Target hardware is Steam Deck LCD at 1280 × 800 with Windows 11 x64, working drivers, .NET Framework 4.8.x, desktop components and Windows SQLite. Check Windows eligibility and driver support before switching. The internal display is smaller than Microsoft's published requirement. Setup needs a writable user profile and about 10 MB plus space for downloads, projects, indexes and audio. Windows, licenses and accessories can cost extra.
 
 1. [Review prerequisites and backups](https://prestodaproducer-commits.github.io/install.html). If you already have compatible Windows, keep it. [Restore SteamOS](https://prestodaproducer-commits.github.io/manual.html#steamos) only after a verified backup.
-2. From [GitHub Releases](https://github.com/prestodaproducer-commits/prestodaproducer-commits.github.io/releases/tag/session-deck-v1.1.0-beta.1), get the [official ZIP](https://github.com/prestodaproducer-commits/prestodaproducer-commits.github.io/releases/download/session-deck-v1.1.0-beta.1/Session-Deck-Beta-1.zip) and [SHA256SUMS.txt](https://github.com/prestodaproducer-commits/prestodaproducer-commits.github.io/releases/download/session-deck-v1.1.0-beta.1/SHA256SUMS.txt). Verify both the ZIP and extracted setup as described in [chapter F](https://prestodaproducer-commits.github.io/manual.html#install). **Unsigned installer.** Stop for mismatches, unknown publisher warnings or security concerns and contact support. Keep protections enabled.
-3. Read the [MIT transition](TRANSITION.md). Run the verified setup from Installer. Start Session Deck Beta 1 (Public) and open Sample Lab → Library → Library locations. Setup supplies the interface, local catalogs, support libraries, documents and shortcuts. Supply your own audio, hosts and licenses.
+2. From [GitHub Releases](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.2), get the [official ZIP](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.2/Session-Deck-Beta-2.zip) and [SHA256SUMS.txt](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.2/SHA256SUMS.txt). Verify both the ZIP and extracted setup as described in [chapter F](https://prestodaproducer-commits.github.io/manual.html#install). **Unsigned installer.** Stop for mismatches, unknown publisher warnings or security concerns and contact support. Keep protections enabled.
+3. Read the [MIT transition](TRANSITION.md). Run the verified setup from Installer. Start Session Deck Beta 2 (Public) and open Sample Lab → Library → Library locations. Setup supplies the interface, local catalogs, support libraries, documents and shortcuts. Supply your own audio, hosts and licenses.
+
+The interface examples below were captured on Beta 1.
 
 ![Official Home showing navigation and shortcuts](https://prestodaproducer-commits.github.io/assets/session-deck-home.png)
 
@@ -51,13 +59,13 @@ Start from a clean checkout on Windows 11 x64 with PowerShell 7. From the reposi
 .\tests\Smoke.ps1
 ```
 
-Run **.\build\Package.ps1** after the tests to generate the portable ZIP, unsigned setup and SHA256SUMS.txt in **out/dist**. Use out/build/DeckMod.exe for local testing. The optional out/Unofficial-Setup.exe uses a distinct folder and shortcuts. This is a sanitized source snapshot derived from the frozen release and public setup revision 2. Community branding, isolated catalog selection, help and installer identity differ. No official executable is rebuilt by obtaining this source.
+Run **.\build\Package.ps1** after the tests to generate the portable ZIP, unsigned setup and SHA256SUMS.txt in **out/dist**. Use out/build/DeckMod.exe for local testing. The optional out/Unofficial-Setup.exe uses a distinct folder and shortcuts. Beta 2 builds on the sanitized Beta 1 source and adds the single-press correction. Community branding, isolated catalog selection, help and installer identity differ. No official executable is rebuilt by obtaining this source.
 
 [Build and package](BUILD.md) · [Build and debug](docs/DEVELOPMENT.md) · [Modding examples](docs/MODDING.md) · [Branding](BRANDING.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Qualification and community
 
-223/310 functional and 2/19 physical cases passed. All 17 automated stages passed within scope. Controls, docks, scaling, removable storage, external audio, ASIO, sustained recording, MIDI and host compatibility remain partially verified. Production certification is on HOLD. The updater is disabled. Keep independent backups.
+Historical Beta 1 results only. 223/310 functional and 2/19 physical cases passed. All 17 automated stages passed within scope. Controls, docks, scaling, removable storage, external audio, ASIO, sustained recording, MIDI and host compatibility remain partially verified. Production certification is on HOLD. The updater is disabled. Keep independent backups.
 
 [Known limits](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) · [Browse issues](https://github.com/prestodaproducer-commits/session-deck/issues) · [Roadmap](ROADMAP.md)
 
