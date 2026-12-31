@@ -1,0 +1,106 @@
+name: Session Deck protected identity check
+on:
+  push:
+    branches: ['release-controller']
+    paths: ['.github/workflows/controller-proof.yml']
+permissions: {}
+concurrency:
+  group: session-deck-rehearsal
+  cancel-in-progress: false
+jobs:
+  proof:
+    if: >-
+      github.repository_id == '1518173887' &&
+      github.event.repository.private == false &&
+      github.actor == 'prestodaproducer-commits' &&
+      github.triggering_actor == github.actor &&
+      github.event.before == '6d1647e4380a001899820660aa95553c3880cd91' &&
+      github.run_attempt == 1
+    environment: session-deck-release
+    permissions:
+      id-token: write
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check GitHub environment identity and sign one isolated challenge
+        shell: pwsh
+        env:
+          PARENT: ${{ github.event.before }}
+        run: |
+          # SPDX-License-Identifier: MIT
+          # One-use, isolated signature compatibility test. No checkout or production signing keys.
+          $ErrorActionPreference='Stop'
+          $stage='runtime'
+          function Require-Identity([bool]$valid,[string]$label){
+           if(!$valid){throw "Rejected $label"}
+          }
+          function Read-Base64Url([string]$value){
+           $s=$value.Replace('-','+').Replace('_','/')
+           return ,([Convert]::FromBase64String($s.PadRight([int]([Math]::Ceiling($s.Length/4)*4),'=')))
+          }
+          try{
+           $repo='prestodaproducer-commits/session-deck'
+           $branch='refs/heads/release-controller'
+           $environment='session-deck-release'
+           $issuer='https://token.actions.githubusercontent.com'
+           $digest='4670796ae4c47511606b95a0640b263bf838b70f57611cc85084b55323873ab7'
+           $deadline=1798756688
+           $parent='6d1647e4380a001899820660aa95553c3880cd91'
+           $owner='prestodaproducer-commits'
+           $sha=$env:GITHUB_SHA
+           $time=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+           Require-Identity ($time -lt $deadline -and $time -gt ($deadline-3700)) 'time'
+           Require-Identity ($env:GITHUB_REPOSITORY -ceq $repo -and $env:GITHUB_REF -ceq $branch -and $env:PARENT -ceq $parent) 'repository or branch'
+           Require-Identity ($env:GITHUB_TRIGGERING_ACTOR -ceq $owner -and $env:GITHUB_ACTOR -ceq $owner -and $env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_RUN_ATTEMPT -ceq '1') 'event'
+           $stage='environment policy'
+           $url="https://api.github.com/repos/$repo/environments/$environment"
+           $status=Invoke-RestMethod $url -MaximumRedirection 0 -TimeoutSec 25
+           $rules=Invoke-RestMethod "$url/deployment-branch-policies" -MaximumRedirection 0 -TimeoutSec 25
+           Require-Identity ($status.id -eq 32818189570 -and $status.deployment_branch_policy.custom_branch_policies -eq $true -and $status.deployment_branch_policy.protected_branches -eq $false) 'environment'
+           Require-Identity ($rules.total_count -eq 1 -and $rules.branch_policies.Count -eq 1 -and $rules.branch_policies[0].type -ceq 'branch' -and $rules.branch_policies[0].name -ceq 'release-controller' -and $rules.branch_policies[0].id -eq 73546440) 'branch policy'
+           $stage='ephemeral key'
+           $key=[Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
+           $params=$key.ExportParameters($false)
+           $public=[byte[]](@(69,67,83,49,32,0,0,0)+$params.Q.X+$params.Q.Y)
+           $pin=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($public))
+           $audience="urn:session-deck:rehearsal:$pin"+"c$digest"
+           $stage='GitHub job identity'
+           $endpoint=[Uri]$env:ACTIONS_ID_TOKEN_REQUEST_URL
+           Require-Identity ($endpoint.Scheme -ceq 'https' -and $endpoint.Host.EndsWith('.actions.githubusercontent.com') -and $endpoint.IsDefaultPort -and !$endpoint.UserInfo) 'OIDC issuer request URL'
+           $reply=Invoke-RestMethod -Uri ($endpoint.AbsoluteUri+'&audience='+[Uri]::EscapeDataString($audience)) -Headers @{Authorization='bearer '+$env:ACTIONS_ID_TOKEN_REQUEST_TOKEN} -MaximumRedirection 0 -TimeoutSec 30
+           $parts=$reply.value.Split('.')
+           Require-Identity ($parts.Count -eq 3) 'token'
+           $stage='provider signature'
+           $header=[Text.Encoding]::UTF8.GetString((Read-Base64Url $parts[0])) | ConvertFrom-Json -AsHashtable
+           Require-Identity ($header.alg -ceq 'RS256' -and $header.kid -and !$header.crit) 'header'
+           $keys=Invoke-RestMethod "$issuer/.well-known/jwks" -MaximumRedirection 0 -TimeoutSec 25
+           $match=@($keys.keys | Where-Object {$_.kid -ceq $header.kid -and $_.kty -ceq 'RSA' -and $_.use -ceq 'sig'})
+           Require-Identity ($match.Count -eq 1) 'issuer key'
+           $rsa=[Security.Cryptography.RSA]::Create()
+           $rp=[Security.Cryptography.RSAParameters]::new()
+           $rp.Modulus=Read-Base64Url $match[0].n
+           $rp.Exponent=Read-Base64Url $match[0].e
+           $rsa.ImportParameters($rp)
+           $signed=[Text.Encoding]::ASCII.GetBytes($parts[0]+'.'+$parts[1])
+           Require-Identity ($rsa.VerifyData($signed,(Read-Base64Url $parts[2]),[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)) 'issuer signature'
+           $claims=[Text.Encoding]::UTF8.GetString((Read-Base64Url $parts[1])) | ConvertFrom-Json -AsHashtable
+           $expected=@{iss=$issuer;aud=$audience;repository=$repo;repository_id='1518173887';repository_owner_id='229510049';repository_visibility='public';ref=$branch;ref_type='branch';sha=$sha;actor=$owner;actor_id='229510049';event_name='push';run_attempt='1';run_id=$env:GITHUB_RUN_ID;workflow_ref="$repo/.github/workflows/controller-proof.yml@$branch";workflow_sha=$sha;runner_environment='github-hosted';environment=$environment}
+           foreach($k in $expected.Keys){$stage="claim $k";Require-Identity ([string]$claims[$k] -ceq $expected[$k]) $k}
+           $stage='subject and lifetime'
+           $subjects=@("repo:$repo"+":environment:$environment","repo:prestodaproducer-commits@229510049/session-deck@1518173887:environment:$environment")
+           $now=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+           Require-Identity ($subjects -ccontains $claims.sub -and $claims.exp -gt $now -and $claims.nbf -le $now -and $claims.iat -le $now+30 -and $claims.iat -gt $now-300 -and $now -lt $deadline) 'token bounds'
+           $stage='nonproduction signature'
+           $bytes=[Convert]::FromHexString($digest)
+           $signature=$key.SignHash($bytes,[Security.Cryptography.DSASignatureFormat]::IeeeP1363FixedFieldConcatenation)
+           Require-Identity ($public.Length -eq 72 -and $signature.Length -eq 64 -and $key.VerifyHash($bytes,$signature)) 'P256 result'
+           'PASS environment, exact branch, GitHub issuer signature, job identity and expiry. Nonproduction proof only.'
+           "ProofPublic=$([Convert]::ToHexString($public))"
+           "ProofSignature=$([Convert]::ToHexString($signature))"
+          }catch{
+           Write-Output "Proof rejected at $stage"
+           exit 1
+          }finally{
+           if($key){$key.Dispose()}
+           if($rsa){$rsa.Dispose()}
+          }
