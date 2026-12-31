@@ -1,0 +1,42 @@
+name: Suspend Session Deck beta downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hold-session-deck.yml']
+permissions:
+  contents: write
+jobs:
+  suspend:
+    if: github.repository == 'prestodaproducer-commits/session-deck'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Retain release records and assets as drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          targets = [(504177746,"v1.1.0-beta.4",972652572),(504124755,"v1.1.0-beta.3",972447741),(504103317,"v1.1.0-beta.2",972365311)]
+          failed = []
+          for rid, tag, zip_id in targets:
+              try:
+                  cmd = ["gh","api","repos/prestodaproducer-commits/session-deck/releases/"+str(rid)]
+                  before = json.loads(subprocess.check_output(cmd))
+                  assert before["id"] == rid and before["tag_name"] == tag
+                  assert zip_id in [a["id"] for a in before["assets"]]
+                  if not before["draft"]:
+                      subprocess.run(cmd+["--method","PATCH","-F","draft=true","--silent"],check=True)
+                  after = json.loads(subprocess.check_output(cmd))
+                  assert after["draft"] and after["tag_name"] == tag
+                  for a in before["assets"]:
+                      b = next(x for x in after["assets"] if x["id"] == a["id"])
+                      assert all(a[k] == b[k] for k in ("name","size","digest"))
+                      assert b["download_count"] >= a["download_count"]
+                      print(tag, "draft", b["id"], b["download_count"], b["digest"])
+              except Exception as exc:
+                  print(tag, type(exc).__name__)
+                  failed.append(tag)
+          if failed:
+              raise SystemExit("Verify releases: "+str(failed))
+          PY
