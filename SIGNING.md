@@ -1,14 +1,18 @@
-# Code signing policy
+# Release integrity and unsigned builds
 
-**Public beta downloads are suspended.** Microsoft Defender flagged the Beta 4 launcher during clean Windows 11 testing. The cause remains under investigation. Do not install or run Betas 1–4. We submitted an application to SignPath Foundation. Approval is pending. No trusted signing arrangement has been approved.
+**Public beta downloads remain suspended. Do not install or run Betas 1–4.** Microsoft Defender flagged the Beta 4 launcher during Windows 11 testing. The cause remains unresolved. Follow the [current status](https://prestodaproducer-commits.github.io/install.html) and keep security protections enabled.
 
-Black Eclipse Software LLC maintains Session Deck. The repository owner [prestodaproducer-commits](https://github.com/prestodaproducer-commits) is responsible for release sources and review of outside contributions. A designated human signing approver and an independent security reviewer must be recorded before release. No signing authority is active. All contributors to the signing process must use multi-factor authentication for source control and signing.
+Black Eclipse Software LLC maintains Session Deck, including Sample Lab. Session Deck is free and MIT-licensed. Our releases are unsigned. We do not claim a trusted Authenticode publisher identity. SignPath Foundation declined the application. Signing and Microsoft Store certification are not prerequisites for direct distribution.
+
+## Checking a release
+
+Use only a qualified release linked by the official site and [GitHub](https://github.com/prestodaproducer-commits/session-deck/releases). Compare the ZIP and extracted installer with the published SHA-256 values. Check the source revision, build manifest, component versions and documented test scope. A matching digest checks file integrity against that reference. Neither a checksum nor public source authenticates the publisher. The [community build](BUILD.md) has a distinct identity and excludes official artwork.
+
+Windows may report an unknown publisher or a SmartScreen reputation warning. Neither establishes a malware finding. An installation error can also reflect unsupported system requirements. Stop if Windows blocks a file, Defender reports a threat, a file is quarantined, hashes differ or origin is uncertain. Never disable security, override a block, add exclusions or restore quarantined files. [Report concerns privately](SECURITY.md).
 
 ## Release requirements
 
-Only reviewed first-party launcher and setup builds from a recorded revision may be submitted for signing. No third-party applications, libraries, firmware or community builds may be signed under this policy. We retain third-party licenses and verify package hashes. A human must approve every signing request. The signing provider may appear as publisher, while Black Eclipse Software LLC remains the developer.
-
-We verify the signature, expected signer, time stamp, certificate chain and product version on each executable. We then check that the installer contains the exact signed launcher. The final package must pass clean Windows security scans, runtime monitoring and installation, migration, repair and removal tests. A signature alone cannot establish safety. Keep security protections on and stop if Windows blocks or flags a file.
+Review source, build tools, pinned dependencies, licenses, embedded resources and changes from the affected build. Freeze the package and verify the same bytes on a clean protected Windows 11 system. Require scans before and after execution, runtime review, standard-user installation, repair, migration, recovery, removal, data preservation and regression checks. A clean scan alone cannot resolve a detection. Withhold affected binaries on detection, quarantine, unexplained suspicious behavior, a security block or incomplete evidence. Keep earlier affected builds restricted. Automatic production updates remain disabled.
 
 ## Privacy policy
 
