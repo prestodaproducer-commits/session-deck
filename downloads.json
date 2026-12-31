@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "as_of_utc": "2026-12-31T13:47:12.154Z",
-  "as_of_eastern": "2026-12-31T08:47:12.154000-05:00",
+  "as_of_utc": "2026-12-31T13:53:56.932Z",
+  "as_of_eastern": "2026-12-31T08:53:56.932000-05:00",
   "all_assets": {
     "raw": 133,
-    "internal": 95,
+    "internal": 96,
     "estimated_external": null
   },
   "active_assets": {
     "raw": 0,
-    "internal": 1,
+    "internal": 2,
     "estimated_external": null
   },
   "installer_zips": {
     "raw": 68,
-    "internal": 42,
+    "internal": 43,
     "estimated_external": null
   },
   "assets": [
@@ -157,7 +157,7 @@
       "asset_id": 978293142,
       "created": "2026-12-31T13:45:49Z",
       "raw": 0,
-      "internal": 1,
+      "internal": 2,
       "estimated_external": null
     },
     {
@@ -197,15 +197,15 @@
   "since_prior_snapshot": {
     "active_assets": {
       "raw": 0,
-      "internal": 0,
-      "estimated_external": 0
+      "internal": 1,
+      "estimated_external": null
     },
-    "start_utc": "2026-12-31T13:46:57.671000+00:00",
-    "end_utc": "2026-12-31T13:47:12.154Z",
+    "start_utc": "2026-12-31T13:47:12.154000+00:00",
+    "end_utc": "2026-12-31T13:53:56.932Z",
     "missing_asset_ids": [],
     "all_assets": {
       "raw": null,
-      "internal": 0,
+      "internal": 1,
       "estimated_external": null
     },
     "by_asset": [
@@ -278,8 +278,8 @@
       {
         "asset_id": 978293142,
         "raw": 0,
-        "internal": 0,
-        "estimated_external": 0
+        "internal": 1,
+        "estimated_external": null
       },
       {
         "asset_id": 978293322,
@@ -304,15 +304,15 @@
   "last_24_hours": {
     "active_assets": {
       "raw": 0,
-      "internal": 1,
+      "internal": 2,
       "estimated_external": null
     },
-    "start_utc": "2026-12-30T13:47:12.154000+00:00",
-    "end_utc": "2026-12-31T13:47:12.154Z",
+    "start_utc": "2026-12-30T13:53:56.932000+00:00",
+    "end_utc": "2026-12-31T13:53:56.932Z",
     "missing_asset_ids": [],
     "all_assets": {
       "raw": null,
-      "internal": 89,
+      "internal": 90,
       "estimated_external": null
     },
     "by_asset": [
@@ -385,7 +385,7 @@
       {
         "asset_id": 978293142,
         "raw": 0,
-        "internal": 1,
+        "internal": 2,
         "estimated_external": null
       },
       {
@@ -1628,6 +1628,19 @@
       "asset_id": 978293142,
       "source": "Codex",
       "reason": "publication check",
+      "count": 1,
+      "verification": "digest"
+    },
+    {
+      "event": "9d1125be527b4927bd4dfeb8cf5fe2c5",
+      "utc": "2026-12-31T13:53:56.287Z",
+      "eastern": "2026-12-31T08:53:56.287000-05:00",
+      "repository": "session-deck",
+      "version": "1.1.0-beta.5",
+      "asset": "Session-Deck-Beta-5.zip",
+      "asset_id": 978293142,
+      "source": "Codex",
+      "reason": "website verification",
       "count": 1,
       "verification": "digest"
     }
