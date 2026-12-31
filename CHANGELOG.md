@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-No further binary release announced.
+**31 December 2026 · Beta downloads suspended.** Microsoft Defender flagged the Beta 4 launcher on Windows 11. The cause is under investigation. Betas 1–4 remain withdrawn. Do not run them or follow historical installation or rollback instructions below. Source and support remain available. See the [notice](https://prestodaproducer-commits.github.io/install.html#suspension) and [signing policy](SIGNING.md).
 
 - **Maintenance** · Clarified source comments and formatting in selected support classes and corrected build, smoke-test and migration guidance. No intended application behavior, schema, branding or installer changes.
 

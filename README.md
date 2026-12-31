@@ -45,7 +45,7 @@ Keep your own DAW. Windows, third-party apps, plug-ins, runtimes and firmware ar
 
 [Discovery, import and rollback](docs/DISCOVERY.md)
 
-Save your work, back up Data and quit all editions. Beta 4 has its own folder and Start entry. On first launch choose a verified earlier public installation to import, or skip to start fresh. Import replaces the active Beta 4 data set after retaining the previous destination in MigrationBackups. External audio stays in place. Use Start to return to a prior edition.
+Keep Betas 1–4 closed. Preserve the Data folder, MigrationBackups, personal projects and external audio. Wait for verified migration instructions before importing or restoring data. Do not use a withdrawn build for rollback.
 
 **Betas 1–4 are on hold. Do not install or run these versions.**
 
