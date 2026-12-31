@@ -1,0 +1,141 @@
+name: Isolated release receipt rehearsal
+on:
+  push:
+    branches: ['maintenance/receipt-bb0fb85b9ca0']
+    paths: ['.github/workflows/receipt-rehearsal.yml']
+permissions: {}
+concurrency:
+  group: isolated-receipt-qualification
+  cancel-in-progress: false
+jobs:
+  receipt:
+    if: >-
+      github.repository == 'prestodaproducer-commits/session-deck' &&
+      github.event.repository.private == false &&
+      github.actor == 'prestodaproducer-commits' &&
+      github.triggering_actor == github.actor &&
+      github.event.before == '6d1647e4380a001899820660aa95553c3880cd91' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify signed nonproduction receipt and clean up temporary draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARENT: ${{ github.event.before }}
+        shell: bash
+        run: |
+          node - <<'RECEIPT'
+          // MIT. Nonproduction receipt only. No checkout, release downloads, existing release edits or publication.
+          const { createHash,createPublicKey,verify,generateKeyPairSync,sign }=require('node:crypto');
+          const assert=require('node:assert/strict');
+          const env=process.env;
+          const repo='prestodaproducer-commits/session-deck',owner='prestodaproducer-commits';
+          const base='6d1647e4380a001899820660aa95553c3880cd91';
+          const version='v1.1.0-beta.5',revision='6dfe305fb2bcdf9550cd8320b70b86b2d4478a8e';
+          const zip='67C30AE10DD00A3B29D531D38F373904896F82CEB3D93E9D3EC514E17EA925C8';
+          const setup='DF5D351F6BF5B0ED3FA45225051BF4E6CFD72E83F61D53CDB6148D4CCC05E56F';
+          const sha=x=>createHash('sha256').update(x).digest('hex');
+          const proof={"public":"RUNTMSAAAABE88vyhEoDNQuv0GJ8JeZEL+A4oIvIGGh9DKqAjd09+V+1dDf37P7CsnQplcrxiO7itI+N1zCse89KP97/c5hP","message":"SessionDeck/rehearsal-only/v1|prestodaproducer-commits/session-deck|505412761|67C30AE10DD00A3B29D531D38F373904896F82CEB3D93E9D3EC514E17EA925C8|DF5D351F6BF5B0ED3FA45225051BF4E6CFD72E83F61D53CDB6148D4CCC05E56F|bb0fb85b9ca00671c735fa8c8b512b78c909ea0aae03893722a986fcd5ddc8f2|1798752344|two-scans-passed","signature":"xTE55MrjyyM1NjqneYKt5SVrQqJUksJnJnjR6T5Ug11X3syES8PQe/HiQFURmYEFCQo8Gh8SNAx1h6WFEjc0mA=="};
+          const split=proof.message.split('|');
+          const nonce=split[5],stamp=Number(split[6]);
+          const branch='maintenance/receipt-'+nonce.slice(0,12);
+          const expires=()=>assert(Date.now()/1000>=stamp-120 && Date.now()/1000<stamp+3600);
+          function authenticate(){
+            assert.match(nonce,/^[0-9a-f]{64}$/);
+            assert.equal(proof.message,['SessionDeck/rehearsal-only/v1',repo,505412761,zip,setup,nonce,stamp,'two-scans-passed'].join('|'));
+            expires();
+            const key=Buffer.from(proof.public,'base64');
+            assert.equal(sha(key),'d4414711c69202cce34f78c0e7c18e32133df526dac8ed325991b1693354892f');
+            assert.equal(key.length,72);
+            assert.equal(key.subarray(0,8).toString('hex'),'4543533120000000');
+            const pub=createPublicKey({format:'jwk',key:{kty:'EC',crv:'P-256',x:key.subarray(8,40).toString('base64url'),y:key.subarray(40).toString('base64url')}});
+            assert(verify('sha256',Buffer.from(proof.message),{key:pub,dsaEncoding:'ieee-p1363'},Buffer.from(proof.signature,'base64')));
+            assert(verify(null,Buffer.from('SessionDeck/controller-rehearsal/v1\0'+proof.message),createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEA13pzbgUi8vc2Lu7/i6Qb+whe1AmHFam49mluk3/4XJw=','base64'),format:'der',type:'spki'}),Buffer.from('mxiX6epVAS4uAMBORODUub7maE8q5qooSQyQatVH8rjJZG66RJiXt0Dmd+bmvQKUJVGL4912T+djoWAe/OyJBw==','base64')));
+          }
+          async function call(route,method='GET',data=null,anon=false,expected=200){
+            const binary=Buffer.isBuffer(data);
+            const url='https://'+(binary?'uploads':'api')+'.github.com/repos/'+repo+route;
+            const headers={Accept:'application/vnd.github+json','User-Agent':'SessionDeck-Rehearsal'};
+            if(!anon)headers.Authorization='Bearer '+env.GH_TOKEN;
+            if(data)headers['Content-Type']=binary?'application/octet-stream':'application/json';
+            const response=await fetch(url,{method,headers,body:binary?data:data?JSON.stringify(data):undefined,redirect:'error',signal:AbortSignal.timeout(30000)});
+            if(response.status!==expected)throw Error(method+' '+route+' HTTP '+response.status+' expected '+expected);
+            return expected===204||expected===404?null:response.json();
+          }
+          async function run(){
+            authenticate();
+            assert.equal(env.GITHUB_REPOSITORY,repo);
+            assert.equal(env.GITHUB_ACTOR,owner);
+            assert.equal(env.GITHUB_TRIGGERING_ACTOR,owner);
+            assert.equal(env.GITHUB_REF,'refs/heads/'+branch);
+            assert.equal(env.GITHUB_RUN_ATTEMPT,'1');
+            assert.equal(env.GITHUB_EVENT_NAME,'push');
+            assert.equal(env.PARENT,base);
+            assert.match(env.GITHUB_SHA,/^[0-9a-f]{40}$/);
+            assert.match(env.GITHUB_RUN_ID,/^[1-9][0-9]+$/);
+            assert(env.GH_TOKEN);
+            const tag='private-rehearsal-'+nonce.slice(0,16)+'-'+env.GITHUB_RUN_ID;
+            const title='Temporary receipt verification only '+nonce.slice(0,16);
+            const content='Non-distributable rehearsal marker. Never publish.';
+            async function current(){
+              const release=await call('/releases/505412761','GET',null,true);
+              assert.equal(release.tag_name,version);
+              assert.equal(release.draft,false);
+              const file=release.assets.find(a=>a.id===978293142);
+              assert.equal(file.state,'uploaded');
+              assert.equal(file.digest,'sha256:'+zip.toLowerCase());
+              assert.equal((await call('/git/ref/tags/'+version,'GET',null,true)).object.sha,revision);
+              assert.equal((await call('/git/ref/heads/main','GET',null,true)).object.sha,base);
+            }
+            await current();
+            await call('/git/ref/tags/'+tag,'GET',null,false,404);
+            const commit=await call('/commits/'+env.GITHUB_SHA);
+            assert.deepEqual(commit.parents.map(p=>p.sha),[base]);
+            assert.deepEqual(commit.files.map(f=>f.filename),['.github/workflows/receipt-rehearsal.yml']);
+            assert.equal((await call('/git/ref/heads/'+branch)).object.sha,env.GITHUB_SHA);
+            const {privateKey,publicKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+            const summary=JSON.stringify({purpose:'nonproduction-draft-check',source:env.GITHUB_SHA,run:env.GITHUB_RUN_ID,guest:sha(proof.message),nonce});
+            const signature=sign('sha256',Buffer.from(summary),privateKey);
+            assert(verify('sha256',Buffer.from(summary),publicKey,signature));
+            const receipt=Buffer.from(JSON.stringify({summary,publicKey:publicKey.export({format:'jwk'}),signature:signature.toString('base64')}));
+            const digest='sha256:'+sha(receipt);
+            console.log('Verified guest scan and separate controller authorization. Signed staging receipt.',digest);
+            expires();
+            const d=await call('/releases','POST',{draft:true,prerelease:true,tag_name:tag,name:title,body:content,target_commitish:env.GITHUB_SHA,generate_release_notes:false},false,201);
+            assert(Number.isSafeInteger(d.id)&&d.id>0&&d.id!==505412761);
+            const path='/releases/'+d.id;
+            const owned=r=>{
+              assert.equal(r.id,d.id);assert.equal(r.tag_name,tag);assert.equal(r.name,title);assert.equal(r.body,content);
+              assert.equal(r.target_commitish,env.GITHUB_SHA);assert.equal(r.draft,true);assert.equal(r.prerelease,true);
+              assert.equal(r.author.login,'github-actions[bot]');
+              assert.equal(r.published_at,null);
+            };
+            owned(d);assert.equal(d.assets.length,0);
+            try{
+              const item=await call(path+'/assets?name=receipt.json','POST',receipt,false,201);
+              assert.equal(item.digest,digest);
+              const read=await call(path);
+              owned(read);
+              assert.equal(read.assets.length,1);
+              const a=read.assets[0];
+              assert.equal(a.id,item.id);assert.equal(a.name,'receipt.json');assert.equal(a.size,receipt.length);
+              assert.equal(a.state,'uploaded');assert.equal(a.digest,digest);
+              await call(path,'GET',null,true,404);
+              console.log('Draft metadata verified. Anonymous access denied. No release asset read.');
+            }finally{
+              const last=await call(path);
+              owned(last);
+              assert(last.assets.length<=1&&last.assets.every(a=>a.name==='receipt.json'&&a.digest===digest&&a.size===receipt.length));
+              await call(path,'DELETE',null,false,204);
+              await call(path,'GET',null,false,404);
+              await call('/git/ref/tags/'+tag,'GET',null,false,404);
+            }
+            await current();
+            console.log('PASS temporary draft removed, no tag, unchanged public release. No production authority.');
+          }
+          run().catch(e=>{console.error(e.message);process.exitCode=1;});
+
+          RECEIPT
