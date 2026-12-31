@@ -1,7 +1,7 @@
 name: Suspend Session Deck beta downloads
 on:
   release:
-    types: [published]
+    types: [published, edited]
   schedule:
     - cron: '17 10 * * *'
   push:
@@ -45,4 +45,68 @@ jobs:
                   failed.append(tag)
           if failed:
               raise SystemExit("Verify releases: "+str(failed))
+          PY
+  verify-beta5:
+    if: >-
+      github.repository == 'prestodaproducer-commits/session-deck' &&
+      (github.event_name != 'release' || github.event.release.id == 505412761)
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify the frozen Beta 5 tag and asset digests without downloading binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, time
+
+          repo = 'repos/prestodaproducer-commits/session-deck/'
+          rid, tag = 505412761, 'v1.1.0-beta.5'
+          commit = '6dfe305fb2bcdf9550cd8320b70b86b2d4478a8e'
+          expected = {
+              'build-manifest.json': 'sha256:c5b759d0b197a06058f161fe576af9c62eae83fb103712651b07efd3b06a26a8',
+              'RELEASE-NOTES.md': 'sha256:07a36859ee68688c62c4b6b4ddc2c42f4d59b83dcabc0307c52608d058748e09',
+              'Session-Deck-Beta-5.zip': 'sha256:67c30ae10dd00a3b29d531d38f373904896f82ceb3d93e9d3ec514e17ea925c8',
+              'SHA256SUMS.txt': 'sha256:0c22395a8b38d9a4dabf27237f3deefc510c88ea10e29b5fb878ed1f53e6099e',
+          }
+
+          def api(path, *args):
+              return json.loads(subprocess.check_output(['gh', 'api', repo + path, *args], timeout=20))
+
+          def observe():
+              r = api('releases/' + str(rid))
+              if r['id'] != rid or r['tag_name'] != tag or type(r['draft']) is not bool:
+                  raise ValueError('Review unexpected release identity')
+              if r['draft']:
+                  return 'already restricted', ()
+              ref = api('git/ref/tags/' + tag)
+              sha = ref['object']['sha']
+              if ref['ref'] != 'refs/tags/' + tag or not re.fullmatch('[0-9a-f]{40}', sha):
+                  raise ValueError('Incomplete tag metadata')
+              rows = []
+              for item in r['assets']:
+                  if item['state'] != 'uploaded' or not re.fullmatch('sha256:[0-9a-f]{64}', item['digest'] or ''):
+                      raise ValueError('Incomplete asset metadata')
+                  rows.append((item['name'], item['digest'], item['id'], item['size']))
+              changed = sha != commit or any(expected.get(name) != digest for name, digest, _, _ in rows)
+              if not changed and (len(rows) != len(expected) or set(expected) != {row[0] for row in rows}):
+                  raise ValueError('Missing or duplicate asset. Investigate availability')
+              return ('integrity incident' if changed else 'verified'), (sha, sorted(rows))
+
+          def guard():
+              status, proof = observe()
+              if status != 'integrity incident':
+                  print(tag, status)
+                  return
+              time.sleep(20)
+              if observe() != (status, proof):
+                  raise ValueError('Inconsistent observations. Review before action')
+              print('Confirmed integrity incident for', tag, 'commit', proof[0],
+                    'observed asset IDs, sizes and digests', [(i, n, h) for _, h, i, n in proof[1]])
+              result = api('releases/' + str(rid), '--method', 'PATCH', '-F', 'draft=true')
+              if result['id'] != rid or result['draft'] is not True or observe()[0] != 'already restricted':
+                  raise RuntimeError('Urgent manual containment required')
+              raise RuntimeError('Affected release retained as draft. Activate incident notices and investigate')
+
+          guard()
           PY
