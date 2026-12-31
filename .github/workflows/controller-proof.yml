@@ -14,7 +14,7 @@ jobs:
       github.event.repository.private == false &&
       github.actor == 'prestodaproducer-commits' &&
       github.triggering_actor == github.actor &&
-      github.event.before == '6d1647e4380a001899820660aa95553c3880cd91' &&
+      github.event.before == 'b6beaa52dcaedd25980d7a5f779248463355e31b' &&
       github.run_attempt == 1
     environment: session-deck-release
     permissions:
@@ -45,7 +45,7 @@ jobs:
            $issuer='https://token.actions.githubusercontent.com'
            $digest='4670796ae4c47511606b95a0640b263bf838b70f57611cc85084b55323873ab7'
            $deadline=1798756688
-           $parent='6d1647e4380a001899820660aa95553c3880cd91'
+           $parent='b6beaa52dcaedd25980d7a5f779248463355e31b'
            $owner='prestodaproducer-commits'
            $sha=$env:GITHUB_SHA
            $time=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
@@ -87,9 +87,12 @@ jobs:
            $expected=@{iss=$issuer;aud=$audience;repository=$repo;repository_id='1518173887';repository_owner_id='229510049';repository_visibility='public';ref=$branch;ref_type='branch';sha=$sha;actor=$owner;actor_id='229510049';event_name='push';run_attempt='1';run_id=$env:GITHUB_RUN_ID;workflow_ref="$repo/.github/workflows/controller-proof.yml@$branch";workflow_sha=$sha;runner_environment='github-hosted';environment=$environment}
            foreach($k in $expected.Keys){$stage="claim $k";Require-Identity ([string]$claims[$k] -ceq $expected[$k]) $k}
            $stage='subject and lifetime'
-           $subjects=@("repo:$repo"+":environment:$environment","repo:prestodaproducer-commits@229510049/session-deck@1518173887:environment:$environment")
+           $subjects=@("repo:$($repo):environment:$environment","repo:prestodaproducer-commits@229510049/session-deck@1518173887:environment:$environment")
            $now=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-           Require-Identity ($subjects -ccontains $claims.sub -and $claims.exp -gt $now -and $claims.nbf -le $now -and $claims.iat -le $now+30 -and $claims.iat -gt $now-300 -and $now -lt $deadline) 'token bounds'
+           $stage='subject'
+           Require-Identity ($subjects.Count -eq 2 -and $subjects -ccontains $claims.sub) 'subject'
+           $stage='token lifetime'
+           Require-Identity ($claims.exp -gt $now -and $null -ne $claims.nbf -and $claims.nbf -le $now -and $claims.iat -le ($now+30) -and $claims.iat -gt ($now-300) -and $now -lt $deadline) 'token bounds'
            $stage='nonproduction signature'
            $bytes=[Convert]::FromHexString($digest)
            $signature=$key.SignHash($bytes,[Security.Cryptography.DSASignatureFormat]::IeeeP1363FixedFieldConcatenation)
