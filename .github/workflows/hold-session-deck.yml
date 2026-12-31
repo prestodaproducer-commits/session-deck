@@ -1,5 +1,19 @@
 name: Suspend Session Deck beta downloads
 on:
+  workflow_dispatch:
+    inputs:
+      affected_zip_sha256:
+        description: "Only for a confirmed Beta 5 malware incident. Enter the exact ZIP SHA-256."
+        required: true
+        type: string
+      evidence_sha256:
+        description: "SHA-256 of the private confirmed incident record. Never enter private details."
+        required: true
+        type: string
+      verdict:
+        description: "Type CONFIRMED-MALWARE-505412761 to withdraw Beta 5. Never for reputation warnings."
+        required: true
+        type: string
   release:
     types: [published, edited]
   schedule:
@@ -13,6 +27,7 @@ jobs:
   suspend:
     if: >-
       github.repository == 'prestodaproducer-commits/session-deck' &&
+      github.event_name != 'workflow_dispatch' &&
       (github.event_name != 'release' || github.event.release.id == 504177746 || github.event.release.id == 504124755 || github.event.release.id == 504103317)
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -58,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import json, re, subprocess, time
+          import json, os, re, subprocess, time
 
           repo = 'repos/prestodaproducer-commits/session-deck/'
           rid, tag = 505412761, 'v1.1.0-beta.5'
@@ -69,6 +84,29 @@ jobs:
               'Session-Deck-Beta-5.zip': 'sha256:67c30ae10dd00a3b29d531d38f373904896f82ceb3d93e9d3ec514e17ea925c8',
               'SHA256SUMS.txt': 'sha256:0c22395a8b38d9a4dabf27237f3deefc510c88ea10e29b5fb878ed1f53e6099e',
           }
+
+          identity = {
+              'Session-Deck-Beta-5.zip': (978293142,1224807),
+              'build-manifest.json': (978293344,33647),
+              'RELEASE-NOTES.md': (978293362,1493),
+              'SHA256SUMS.txt': (978293322,198),
+          }
+
+          def confirmed():
+              if os.getenv('GITHUB_EVENT_NAME') != 'workflow_dispatch':
+                  return False
+              with open(os.environ['GITHUB_EVENT_PATH']) as f:
+                  event = json.load(f)
+              data = event['inputs']
+              if not (os.getenv('GITHUB_REF') == 'refs/heads/main' and
+                      os.getenv('GITHUB_ACTOR') == os.getenv('GITHUB_TRIGGERING_ACTOR') == 'prestodaproducer-commits' and
+                      os.getenv('GITHUB_RUN_ATTEMPT') == '1' and
+                      data['verdict'] == 'CONFIRMED-MALWARE-505412761' and
+                      'sha256:' + data['affected_zip_sha256'].lower() == expected['Session-Deck-Beta-5.zip'] and
+                      re.fullmatch('[0-9a-fA-F]{64}',data['evidence_sha256'])):
+                  raise ValueError('Invalid owner incident confirmation')
+              print('Owner-confirmed incident evidence digest',data['evidence_sha256'])
+              return True
 
           def api(path, *args):
               return json.loads(subprocess.check_output(['gh', 'api', repo + path, *args], timeout=20))
@@ -91,17 +129,22 @@ jobs:
               changed = sha != commit or any(expected.get(name) != digest for name, digest, _, _ in rows)
               if not changed and (len(rows) != len(expected) or set(expected) != {row[0] for row in rows}):
                   raise ValueError('Missing or duplicate asset. Investigate availability')
+              if not changed and any(identity[name] != (aid,size) for name,_,aid,size in rows):
+                  raise ValueError('Asset identity or length changed despite matching digest. Reconcile counters and investigate.')
+              if not changed and r.get('prerelease') is not True:
+                  raise ValueError('Unexpected release classification')
               return ('integrity incident' if changed else 'verified'), (sha, sorted(rows))
 
           def guard():
+              incident = confirmed()
               status, proof = observe()
-              if status != 'integrity incident':
+              if status == 'already restricted' or (not incident and status != 'integrity incident'):
                   print(tag, status)
                   return
               time.sleep(20)
               if observe() != (status, proof):
                   raise ValueError('Inconsistent observations. Review before action')
-              print('Confirmed integrity incident for', tag, 'commit', proof[0],
+              print('Confirmed incident for', tag, 'commit', proof[0],
                     'observed asset IDs, sizes and digests', [(i, n, h) for _, h, i, n in proof[1]])
               result = api('releases/' + str(rid), '--method', 'PATCH', '-F', 'draft=true')
               if result['id'] != rid or result['draft'] is not True or observe()[0] != 'already restricted':
