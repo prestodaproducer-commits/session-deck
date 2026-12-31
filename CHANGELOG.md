@@ -1,11 +1,11 @@
 # Session Deck changelog
 
-## 1.1.0-beta.5 · Corrective source · 31 December 2026
+## 1.1.0-beta.5 · Corrective beta · 31 December 2026
 
 - Verify the optional FM-1 catalog helper against reviewed revisions and hold verified inputs open during refresh. Added two checks for Windows file locking.
 - Recognize Beta 4 backup data for optional migration. Keep the original and an independent backup. Never run a withdrawn edition to migrate.
 - Align setup and application identity. The publisher build verifies freshly extracted tools. Releases remain unsigned and production updates stay disabled.
-- This source update does not restore downloads. Check the [installation page](https://prestodaproducer-commits.github.io/install.html) for current availability.
+- [Beta 5](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.5) restores public downloads. All 95 checks passed. The [security report](SECURITY.md) describes the VM results and limitations. Check the [installation page](https://prestodaproducer-commits.github.io/install.html) for current availability.
 
 ## Earlier maintenance
 

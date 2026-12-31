@@ -11,7 +11,7 @@ Maintainers assess impact, agree on safe reproduction and coordinate a fix and d
 
 ## Beta 5 qualification scope
 
-On 31 December 2026 we tested the unsigned 1.1.0-beta.5 candidate in a clean Windows 11 x64 VM. Check the [official status page](https://prestodaproducer-commits.github.io/install.html) before installing. Keep Betas 1–4 closed.
+On 31 December 2026 we tested the unsigned 1.1.0-beta.5 candidate in a clean Windows 11 x64 VM. [Beta 5](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.5) is available. Check the [official status page](https://prestodaproducer-commits.github.io/install.html) before installing. Keep Betas 1–4 closed.
 
 We reproduced the affected Beta 4 launcher and installer from retained inputs. We found no specific compromised component. The reason for the Defender classification remains unknown. We reviewed six dependency packages, the compiler and reference inputs, embedded libraries, setup, the FM-1 helper and process behavior. There has been no false-positive determination.
 

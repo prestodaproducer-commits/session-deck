@@ -2,7 +2,7 @@
 
 # Modify the interface and Sample Lab
 
-**[Public downloads are suspended](https://prestodaproducer-commits.github.io/install.html#suspension).** Keep Betas 1–4 closed. Use isolated test data and a separate unofficial build identity for development. Never reuse withdrawn executables or present a community build as an approved replacement. Preserve the shared ReturnShortcut.cs ownership checks. Test shortcut changes only with redirected fixture folders.
+**[Beta 5 is available. Review the security history](https://prestodaproducer-commits.github.io/install.html#suspension).** Keep Betas 1–4 closed. Use isolated test data and a separate unofficial build identity for development. Never reuse withdrawn executables or present a community build as an approved replacement. Preserve the shared ReturnShortcut.cs ownership checks. Test shortcut changes only with redirected fixture folders.
 
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 

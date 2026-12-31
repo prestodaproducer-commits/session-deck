@@ -1,14 +1,6 @@
-# Session Deck — Temporary Beta Download Suspension
+**[Session Deck Beta 5 is available](https://prestodaproducer-commits.github.io/install.html#download)** · [Release and checksums](https://github.com/prestodaproducer-commits/session-deck/releases/tag/v1.1.0-beta.5) · [Qualification](SECURITY.md)
 
-During additional installation testing on a clean Windows 11 environment, Microsoft Defender flagged the Session Deck launcher. We are investigating whether this is a false positive or an underlying security issue.
-
-As a precaution, beta downloads have been temporarily suspended. Existing beta users should refrain from running affected versions until the investigation is complete.
-
-Session Deck remains an open-source project, and development is continuing. Downloads will resume once the security issue has been resolved and verified.
-
-Thank you for your patience and support.
-
-— Black Eclipse Software LLC
+After a Defender detection in Beta 4, we suspended Betas 1–4. Keep them closed. The classifier rationale is unknown. Beta 5 passed 95 checks and protected VM installation and recovery tests. The test recorded no malware detection or quarantine. SmartScreen displayed an unknown-publisher warning. Both executables are unsigned. SHA-256 checks file integrity and cannot authenticate publisher identity. Stop at any block, detection, quarantine or uncertainty. Keep protections enabled. [Security history](https://prestodaproducer-commits.github.io/install.html#suspension)
 
 [Unsigned release policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md) · [Privacy policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md#privacy-policy)
 
@@ -16,9 +8,9 @@ Thank you for your patience and support.
 
 ![Session Deck • Home, plug-in discovery, FM-1 setup and Sample Lab • Black Eclipse Software LLC](https://prestodaproducer-commits.github.io/assets/branding/session-deck-readme.jpg)
 
-# Session Deck · Beta 5 source
+# Session Deck · Beta 5
 
-**1.1.0-beta.5 · Source only · [MIT](LICENSE) · Black Eclipse Software LLC**
+**1.1.0-beta.5 · Unsigned public beta · [MIT](LICENSE) · Black Eclipse Software LLC**
 
 > [!TIP]
 > **[Session Deck community welcome](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
@@ -37,7 +29,7 @@ Open an installed DAW from Home, or choose a standalone instrument in Instrument
 
 Keep your own DAW. Windows, third-party apps, plug-ins, runtimes and firmware are separate. Discovery cannot guarantee compatibility.
 
-[Download suspension](https://prestodaproducer-commits.github.io/install.html#download) · [Tour the workspaces](https://prestodaproducer-commits.github.io/session-deck.html#screenshots) · [Read the manual](https://prestodaproducer-commits.github.io/manual.html)
+[Download and verify Beta 5](https://prestodaproducer-commits.github.io/install.html#download) · [Tour the workspaces](https://prestodaproducer-commits.github.io/session-deck.html#screenshots) · [Read the manual](https://prestodaproducer-commits.github.io/manual.html)
 
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
@@ -45,7 +37,7 @@ Keep your own DAW. Windows, third-party apps, plug-ins, runtimes and firmware ar
 
 [Discovery, import and rollback](docs/DISCOVERY.md)
 
-Keep Betas 1–4 closed. Preserve the Data folder, MigrationBackups, personal projects and external audio. Wait for verified migration instructions before importing or restoring data. Do not use a withdrawn build for rollback.
+Keep Betas 1–4 closed. Preserve the Data folder, MigrationBackups, personal projects and external audio. Use only a trusted backup for optional migration. Do not use a withdrawn build for rollback.
 
 **Betas 1–4 are on hold. Do not install or run these versions.**
 
@@ -67,13 +59,13 @@ Launch your independently installed tools, pin favorite projects and switch wind
 > 
 > You can restore SteamOS using Valve's official recovery tools, but restoring SteamOS may also erase your Windows installation and associated data.
 
-## Installation suspended
+## Install Beta 5
 
 Target hardware is Steam Deck LCD at 1280 × 800 with Windows 11 x64, working drivers, .NET Framework 4.8.x, desktop components and Windows SQLite. Check Windows eligibility and driver support before switching. The internal display is smaller than Microsoft's published requirement. Setup needs a writable user profile and about 10 MB plus space for downloads, projects, indexes and audio. Windows, licenses and accessories can cost extra.
 
 1. [Review prerequisites and backups](https://prestodaproducer-commits.github.io/install.html). If you already have compatible Windows, keep it. [Restore SteamOS](https://prestodaproducer-commits.github.io/manual.html#steamos) only after a verified backup.
-2. Installation is suspended. Keep all security protections enabled.
-3. [Review licensing](TRANSITION.md) and wait for a qualified release before installation.
+2. [Download the ZIP](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.5/Session-Deck-Beta-5.zip) and [SHA256SUMS.txt](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.5/SHA256SUMS.txt). Compare the ZIP and extracted setup hashes. Review the [build manifest](https://github.com/prestodaproducer-commits/session-deck/releases/download/v1.1.0-beta.5/build-manifest.json).
+3. [Review licensing](TRANSITION.md) and read START-HERE.html. Use Installer/Session-Deck-Beta-5-Setup.exe, then open Session Deck Beta 5 (Public) from Start. Keep the installer for repair and removal.
 
 ## Inside Session Deck
 

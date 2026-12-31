@@ -1,6 +1,6 @@
 # Release integrity and unsigned builds
 
-**Public beta downloads remain suspended. Do not install or run Betas 1–4.** Microsoft Defender flagged the Beta 4 launcher during Windows 11 testing. The cause remains unresolved. Follow the [current status](https://prestodaproducer-commits.github.io/install.html) and keep security protections enabled.
+**Manual Beta 5 downloads have resumed. Do not install or run Betas 1–4.** Microsoft Defender flagged the Beta 4 launcher during Windows 11 testing. The cause remains unresolved. Follow the [current status](https://prestodaproducer-commits.github.io/install.html) and keep security protections enabled.
 
 Black Eclipse Software LLC maintains Session Deck, including Sample Lab. Session Deck is free and MIT-licensed. Our releases are unsigned. We do not claim a trusted Authenticode publisher identity. SignPath Foundation declined the application. Signing and Microsoft Store certification are not prerequisites for direct distribution.
 
