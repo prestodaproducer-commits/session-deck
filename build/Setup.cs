@@ -17,8 +17,8 @@ using Folder=System.Environment.SpecialFolder;
 [assembly:AssemblyFileVersion("1.1.0.13")]
 [assembly:AssemblyInformationalVersion("1.1.0-beta.4+unofficial")]
 
-// Packaging revision 3. Derived from Beta 1 Setup.cs. A fixture root redirects
-// every shell path for the existing private-desktop tests. No command-line mode.
+// Derived from Beta 1 setup (packaging revision 3). A fixture root redirects
+// profile and shell paths for isolated tests; the installer has no command-line mode.
 sealed class Setup {
  const string Product="Session Deck Mod Beta 4", Channel=" (Unofficial)";
  static readonly string[] Files={@"build\DeckMod.exe","Guide.html",@"config\applications.json",@"config\software-catalog.json","NAudio-LICENSE.txt","Microsoft-LICENSE.txt",@"docs\AUDIO.md",@"docs\AUDIO-MIDI.md",@"docs\CONTROLLERS.md",@"docs\PORTABLE-MUSIC.md",@"docs\FIRMWARE-LIBRARY.md",@"docs\RECOVERY.md","Microsoft-Package-Notices.txt","LICENSE.txt","ModPackage.txt"};

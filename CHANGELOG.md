@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-No further release announced.
+No further binary release announced.
+
+- **Maintenance** · Clarified source comments and formatting in selected support classes and corrected build, smoke-test and migration guidance. No intended application behavior, schema, branding or installer changes.
 
 ## 1.1.0-beta.4 · Discovery and optional migration · 30 December 2026
 

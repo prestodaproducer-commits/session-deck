@@ -89,7 +89,7 @@ namespace Sonus {
     }
 
     internal static partial class Core {
-        // Only the evaluation wrapper enables these guards. Keep normal launcher routes unchanged.
+        // Isolation mode protects existing installations and sample data without changing normal launcher routes.
         internal static bool Isolated=false;
         internal static void RequireInstalled(){
             if(Isolated)throw new InvalidOperationException("System and installation changes are disabled in the isolated candidate.");

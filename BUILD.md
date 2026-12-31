@@ -4,7 +4,7 @@
 
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
-These commands apply to the current **main** branch. The historical source snapshot predates the ZIP script. The launcher includes all ten Sample Lab workspaces. One compiler invocation builds both. The official installers stay separate.
+These commands apply to the current **main** branch. The historical source snapshot predates the ZIP script. The launcher includes all ten Sample Lab workspaces. The build compiles the launcher and the separate setup executable. The official installers stay separate.
 
 ## Start on Windows
 
@@ -34,11 +34,11 @@ See [licenses](THIRD_PARTY_NOTICES.md) and [offline restore and debugging](docs/
 
 ## First run and empty library
 
-Smoke.ps1 starts the actual EXE in handheld, discovery and Sample Lab test modes. It saves a new preference, reloads it, checks a new empty SQLite library and runs synthetic scan, edit, recovery and export cases. It compares 15 setup resources without installing anything. Expect three PASS lines. Hardware-specific historical fixture modes such as --test-home need additional test assets and are outside this suite.
+Smoke.ps1 starts the actual EXE in handheld, discovery and Sample Lab test modes. It saves a new preference, reloads it, checks a new empty SQLite library and runs synthetic scan, edit, recovery and export cases. It compares 15 setup resources and tests the shared desktop return shortcut in both compiled binaries. Expect five PASS lines. The installer UI is not run. Hardware-specific historical fixture modes such as --test-home need additional test assets and are outside this suite.
 
 To open the interactive app, launch **out/build/DeckMod.exe** in your test profile. Keep its parent directory intact. The initial run uses the Preferences constructor in src/Core.cs. Saving writes out/Data/preferences.json. A minimal configuration example is an empty JSON object ({}). The supplied catalogs live in config. No configuration file is needed to start.
 
-**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. There is no earlier migration to import. Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
+**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. This is a database initialization and schema check, not the optional Beta 4 import. For compatible earlier public installations, see [discovery and migration](docs/DISCOVERY.md). Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
 
 ## Release and distribution
 

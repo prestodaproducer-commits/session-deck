@@ -14,7 +14,7 @@ Use Windows 11 x64 with .NET Framework 4.8.x and PowerShell 7, plus Git for cont
 
 ### Restore, compile and test
 
-1. Extract the MIT source snapshot into a short folder, or run **git clone https://github.com/prestodaproducer-commits/session-deck.git** and change to the session-deck folder. The automatic website archives on GitHub contain the site. Open PowerShell in the source folder containing LICENSE, build and src. Read the build scripts and manifest before running them.
+1. Extract the MIT source snapshot into a short folder, or run **git clone https://github.com/prestodaproducer-commits/session-deck.git** and change to the session-deck folder. Use the source repository, not the separate website repository. Open PowerShell in the source folder containing LICENSE, build and src. Read the build scripts and manifest before running them.
 2. Run the commands below one at a time. Use only trusted scripts allowed under your local policy. The first build requires NuGet access unless you supply a complete cache. Never disable Windows protections to fix a blocked build.
 
 ```powershell
@@ -24,7 +24,7 @@ Use Windows 11 x64 with .NET Framework 4.8.x and PowerShell 7, plus Git for cont
 
 3. Build.ps1 uses Fetch.ps1 to download six pinned NuGet packages into .cache, checks their SHA-256 digests, checks four extracted DLLs and compiles with Roslyn 4.12.0 and the net48 reference assemblies 1.0.3. It embeds NAudio Core, Wasapi and Asio 2.2.1 and Microsoft.Win32.Registry 4.7.0. The original notices accompany them. Verify the package IDs, versions, paths and upstream licenses before changing any pin.
 4. To build offline, provide the six original files under the exact File names from build/manifest.json in a trusted directory. Run **.\build\Build.ps1 -Cache C:\sd-cache** with your own directory. A digest mismatch stops the build. Check the upstream version and obtain a fresh trusted package. Never edit a hash merely to pass a failed check.
-5. Expect hashes for **out/build/DeckMod.exe** and **out/Unofficial-Setup.exe**. Smoke.ps1 runs the existing handheld logic and synthetic Sample Lab fixtures, then compares all 15 embedded setup resources against the build output. Expect three PASS lines. No physical device or installation is involved. Shorten the checkout and temporary folder if the old framework hits its path limit.
+5. Expect hashes for **out/build/DeckMod.exe** and **out/Unofficial-Setup.exe**. Smoke.ps1 runs the handheld, Sample Lab and discovery fixtures, compares all 15 embedded setup resources against the build output, and invokes ReturnShortcut.ps1 to test the shared shortcut in both binaries. Expect five PASS lines. Run Package.ps1 separately to verify the ZIP and checksums. No physical device or installation is involved. Shorten the checkout and temporary folder if the old framework hits its path limit.
 6. Close other launchers before running out/build/DeckMod.exe in your test account. Leave out/config, docs, notices and Guide.html alongside build. Keep personal audio outside the checkout. Use throwaway sample copies. Live controls can affect Windows, files, devices, shortcuts and external applications. The launcher is not a security sandbox.
 
 ### Debug and trace changes
