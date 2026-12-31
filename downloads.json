@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "as_of_utc": "2026-12-31T13:53:56.932Z",
-  "as_of_eastern": "2026-12-31T08:53:56.932000-05:00",
+  "as_of_utc": "2026-12-31T14:03:55.164Z",
+  "as_of_eastern": "2026-12-31T09:03:55.164000-05:00",
   "all_assets": {
-    "raw": 133,
+    "raw": 154,
     "internal": 96,
-    "estimated_external": null
+    "estimated_external": 58
   },
   "active_assets": {
-    "raw": 0,
+    "raw": 21,
     "internal": 2,
-    "estimated_external": null
+    "estimated_external": 19
   },
   "installer_zips": {
-    "raw": 68,
+    "raw": 80,
     "internal": 43,
-    "estimated_external": null
+    "estimated_external": 37
   },
   "assets": [
     {
@@ -156,9 +156,9 @@
       "asset": "Session-Deck-Beta-5.zip",
       "asset_id": 978293142,
       "created": "2026-12-31T13:45:49Z",
-      "raw": 0,
+      "raw": 12,
       "internal": 2,
-      "estimated_external": null
+      "estimated_external": 10
     },
     {
       "repository": "session-deck",
@@ -166,9 +166,9 @@
       "asset": "SHA256SUMS.txt",
       "asset_id": 978293322,
       "created": "2026-12-31T13:45:52Z",
-      "raw": 0,
+      "raw": 3,
       "internal": 0,
-      "estimated_external": 0
+      "estimated_external": 3
     },
     {
       "repository": "session-deck",
@@ -176,9 +176,9 @@
       "asset": "build-manifest.json",
       "asset_id": 978293344,
       "created": "2026-12-31T13:45:52Z",
-      "raw": 0,
+      "raw": 5,
       "internal": 0,
-      "estimated_external": 0
+      "estimated_external": 5
     },
     {
       "repository": "session-deck",
@@ -186,9 +186,9 @@
       "asset": "RELEASE-NOTES.md",
       "asset_id": 978293362,
       "created": "2026-12-31T13:45:52Z",
-      "raw": 0,
+      "raw": 1,
       "internal": 0,
-      "estimated_external": 0
+      "estimated_external": 1
     }
   ],
   "unresolved_attempts": 0,
@@ -196,16 +196,16 @@
   "interpretation": "Raw GitHub asset counts minus confirmed transfers. Betas 1\u20134 frozen at counter_as_of_utc. Only active_assets can measure new traffic. May include automation and repeats. Not unique users. Historical times are run completion or receipt times.",
   "since_prior_snapshot": {
     "active_assets": {
-      "raw": 0,
-      "internal": 1,
-      "estimated_external": null
+      "raw": 21,
+      "internal": 0,
+      "estimated_external": 21
     },
-    "start_utc": "2026-12-31T13:47:12.154000+00:00",
-    "end_utc": "2026-12-31T13:53:56.932Z",
+    "start_utc": "2026-12-31T13:53:56.932000+00:00",
+    "end_utc": "2026-12-31T14:03:55.164Z",
     "missing_asset_ids": [],
     "all_assets": {
       "raw": null,
-      "internal": 1,
+      "internal": 0,
       "estimated_external": null
     },
     "by_asset": [
@@ -277,38 +277,38 @@
       },
       {
         "asset_id": 978293142,
-        "raw": 0,
-        "internal": 1,
-        "estimated_external": null
+        "raw": 12,
+        "internal": 0,
+        "estimated_external": 12
       },
       {
         "asset_id": 978293322,
-        "raw": 0,
+        "raw": 3,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 3
       },
       {
         "asset_id": 978293344,
-        "raw": 0,
+        "raw": 5,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 5
       },
       {
         "asset_id": 978293362,
-        "raw": 0,
+        "raw": 1,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 1
       }
     ]
   },
   "last_24_hours": {
     "active_assets": {
-      "raw": 0,
+      "raw": 21,
       "internal": 2,
-      "estimated_external": null
+      "estimated_external": 19
     },
-    "start_utc": "2026-12-30T13:53:56.932000+00:00",
-    "end_utc": "2026-12-31T13:53:56.932Z",
+    "start_utc": "2026-12-30T14:03:55.164000+00:00",
+    "end_utc": "2026-12-31T14:03:55.164Z",
     "missing_asset_ids": [],
     "all_assets": {
       "raw": null,
@@ -384,27 +384,27 @@
       },
       {
         "asset_id": 978293142,
-        "raw": 0,
+        "raw": 12,
         "internal": 2,
-        "estimated_external": null
+        "estimated_external": 10
       },
       {
         "asset_id": 978293322,
-        "raw": 0,
+        "raw": 3,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 3
       },
       {
         "asset_id": 978293344,
-        "raw": 0,
+        "raw": 5,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 5
       },
       {
         "asset_id": 978293362,
-        "raw": 0,
+        "raw": 1,
         "internal": 0,
-        "estimated_external": 0
+        "estimated_external": 1
       }
     ]
   },
