@@ -10,15 +10,15 @@ Thank you for your patience and support.
 
 — Black Eclipse Software LLC
 
-[Code signing policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md) · [Privacy policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md#privacy-policy)
+[Unsigned release policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md) · [Privacy policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md#privacy-policy)
 
 ---
 
 ![Session Deck • Home, plug-in discovery, FM-1 setup and Sample Lab • Black Eclipse Software LLC](https://prestodaproducer-commits.github.io/assets/branding/session-deck-readme.jpg)
 
-# Session Deck · Beta 4
+# Session Deck · Beta 5 source
 
-**1.1.0-beta.4 · Suspended beta · [MIT](LICENSE) · Black Eclipse Software LLC**
+**1.1.0-beta.5 · Source only · [MIT](LICENSE) · Black Eclipse Software LLC**
 
 > [!TIP]
 > **[Session Deck community welcome](https://github.com/prestodaproducer-commits/session-deck/discussions/1)**
@@ -41,7 +41,7 @@ Keep your own DAW. Windows, third-party apps, plug-ins, runtimes and firmware ar
 
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
-**New in Beta 4** · Optional first-run discovery finds supported music apps, plug-in candidates and verified FM-1 runtimes. Choose sample and firmware folders yourself. Import compatible settings, projects and the Library index from an earlier public beta with a recoverable backup.
+**Introduced in Beta 4** · Optional first-run discovery finds supported music apps, plug-in candidates and verified FM-1 runtimes. Choose sample and firmware folders yourself. Import compatible settings, projects and the Library index from an earlier public beta with a recoverable backup.
 
 [Discovery, import and rollback](docs/DISCOVERY.md)
 

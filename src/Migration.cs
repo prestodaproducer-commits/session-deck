@@ -29,7 +29,7 @@ namespace Sonus {
       Plain(data);Plain(marker);
       if(new FileInfo(marker).Length>256)return 0;
       string mark=File.ReadAllText(marker).Trim();
-      for(int n=3;n>=1;n--){
+      for(int n=4;n>=1;n--){
         string v="1.1.0-beta."+n;
         if(mark!="Session Deck Beta "+n+" / "+v+"+public."+(n==1?"2":"1"))continue;
         var file=Path.Combine(root,@"build\SonusDeck.exe");
@@ -45,7 +45,7 @@ namespace Sonus {
     }
     internal static string[] Previous(string local){
       var list=new List<string>();
-      for(int n=3;n>=1;n--){
+      for(int n=4;n>=1;n--){
         string root=Path.Combine(local,"SessionDeck-Beta"+n+"-Public");
         try{if(VersionOf(root,false)==n)list.Add(root);}
         catch(Exception e) when(e is IOException||e is UnauthorizedAccessException||e is System.ComponentModel.Win32Exception){}

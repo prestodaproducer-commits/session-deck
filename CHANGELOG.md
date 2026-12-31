@@ -1,8 +1,15 @@
 # Session Deck changelog
 
-## Unreleased
+## 1.1.0-beta.5 · Corrective source · 31 December 2026
 
-**31 December 2026 · Beta downloads suspended.** Microsoft Defender flagged the Beta 4 launcher on Windows 11. The cause is under investigation. Betas 1–4 remain withdrawn. Do not run them or follow historical installation or rollback instructions below. Source and support remain available. See the [notice](https://prestodaproducer-commits.github.io/install.html#suspension) and [signing policy](SIGNING.md).
+- Verify the optional FM-1 catalog helper against reviewed revisions and hold verified inputs open during refresh. Added two checks for Windows file locking.
+- Recognize Beta 4 backup data for optional migration. Keep the original and an independent backup. Never run a withdrawn edition to migrate.
+- Align setup and application identity. The publisher build verifies freshly extracted tools. Releases remain unsigned and production updates stay disabled.
+- This source update does not restore downloads. Check the [installation page](https://prestodaproducer-commits.github.io/install.html) for current availability.
+
+## Earlier maintenance
+
+**31 December 2026 · Beta downloads suspended.** Microsoft Defender flagged the Beta 4 launcher on Windows 11. The classifier rationale remains unknown. Betas 1–4 remain withdrawn. Do not run them or follow historical installation or rollback instructions below. Source and support remain available. See the [notice](https://prestodaproducer-commits.github.io/install.html#suspension) and [signing policy](SIGNING.md).
 
 - **Maintenance** · Clarified source comments and formatting in selected support classes and corrected build, smoke-test and migration guidance. No intended application behavior, schema, branding or installer changes.
 

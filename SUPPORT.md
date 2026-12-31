@@ -1,5 +1,7 @@
 # Session Deck support
 
+Check [current availability](https://prestodaproducer-commits.github.io/install.html) before using any installer. Keep Betas 1–4 closed. The following maintenance steps apply only to a qualified release.
+
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
 [Help center](https://prestodaproducer-commits.github.io/support.html) · [Manual](https://prestodaproducer-commits.github.io/manual.html) · [Known issues](https://prestodaproducer-commits.github.io/manual.html#limits) · [Report a bug](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=bug_report.yml) · [Suggest a feature](https://github.com/prestodaproducer-commits/session-deck/issues/new?template=feature_request.yml) · [Community questions](https://github.com/prestodaproducer-commits/session-deck/discussions/categories/help-and-troubleshooting) · [All discussions](https://github.com/prestodaproducer-commits/session-deck/discussions)
@@ -7,7 +9,7 @@
 ## Start with the symptom
 
 ### Setup fails or the launcher will not open
-Check the checksum, fully extract to a short local path, check space and close all Beta 4 windows. Verify the platform, shortcut folders and .NET Framework. Policy blocks should be respected. Resolve a link conflict by preserving the old shortcut under a different name. If setup identifies an incompatible catalog, keep the existing installation intact. Do not replace system tools to force the install.
+Check the checksum, fully extract to a short local path, check space and close all Beta 5 windows. Verify the platform, shortcut folders and .NET Framework. Policy blocks should be respected. Resolve a link conflict by preserving the old shortcut under a different name. If setup identifies an incompatible catalog, keep the existing installation intact. Do not replace system tools to force the install.
 
 Open the public Start entry. Check the tray in case another copy is active. Use Repair for missing files. For persistent failures, back up Data, read launcher.log if present and follow Recovery. A missing program record or changed component calls for a verified reinstall, never an overwrite of your projects.
 
@@ -23,7 +25,7 @@ Move the pointer or finger inside the results before scrolling. Use the inner th
 Lower volume before changing devices. Check Windows output, Sample Lab output, mute, master and preview gain. Close competing exclusive clients. Try shared WASAPI and a larger buffer. Confirm input and format in Record. If a port disappears, stop the route, reconnect, refresh devices and reselect both ports and channel. Check pad mappings. Use MIDI panic for stuck notes.
 
 ### Recovery, wallpaper and removal
-For a failed save, keep the original and try Save As on local storage. Use the recovery file or a snapshot before starting new work. If the wallpaper was changed manually, reselect the previous image in Windows Personalization. If removal is blocked, quit via the tray, reopen the matching setup and choose Remove Beta 4. See Recovery for retained files.
+For a failed save, keep the original and try Save As on local storage. Use the recovery file or a snapshot before starting new work. If the wallpaper was changed manually, reselect the previous image in Windows Personalization. If removal is blocked, quit via the tray, reopen the matching setup and choose Remove Beta 5. See Recovery for retained files.
 
 ### Windows and external hardware
 
@@ -36,7 +38,7 @@ Share sanitized steps only. Quick settings → Beta Feedback & Diagnostics saves
 
 ## Desktop shortcut
 
-Install, Repair and Create desktop return shortcut now use one Return to Session Deck shortcut. It opens the edition that last created or repaired it. Recognized older per-user return links are consolidated. Unrelated links stay in place. Run **Repair Beta 4** if an old installer recreates its own link. Only the current user’s managed shortcuts are affected. To use an earlier edition, open its Start entry.
+Install, Repair and Create desktop return shortcut now use one Return to Session Deck shortcut. It opens the edition that last created or repaired it. Recognized older per-user return links are consolidated. Unrelated links stay in place. Run **Repair Beta 5** if an old installer recreates its own link. Only the current user’s managed shortcuts are affected. Do not run a withdrawn edition, even if a Start entry remains.
 
 ## FM-1
 

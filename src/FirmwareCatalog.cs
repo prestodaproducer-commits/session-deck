@@ -24,6 +24,15 @@ namespace Sonus {
     public bool LocalCore {get;set;}
   }
   internal static class FirmwareCatalog {
+    // Restrict the optional external script to the two archived project revisions.
+    internal static void VerifyHelper(string path) {
+      if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
+        throw new InvalidDataException("Missing or linked FM-1 catalog helper.");
+      string digest=Firmware.Hash(path);
+      if(digest!="AE7612329DD9D0B08EF7A0D3D36EAE2D12FE5D32F0191D2DA52D75AB1E8D8D75"&&
+         digest!="379C15843A73579812B7F6450F4BD34F4B74F84C19C27C0C6FE6C01805F061A4")
+        throw new InvalidDataException("The FM-1 catalog helper does not match the supported installation. No refresh started.");
+    }
     internal static FirmwareCatalogEntry[] Read() {
       string catalog=Path.Combine(Firmware.Library,"catalog.json");
       if(!System.IO.File.Exists(catalog))return new FirmwareCatalogEntry[0];
@@ -56,18 +65,26 @@ namespace Sonus {
         if(!File.Exists(script))throw new FileNotFoundException("The firmware update utility is missing.");
         string runtime=Path.Combine(Core.Root,"packages","music-tools","firmware-runtime","node.exe");
         if(!File.Exists(runtime))throw new FileNotFoundException("The verified firmware update runtime is unavailable.");
-        Firmware.VerifyRuntime(runtime,"86FC4785327DB5F5C7558DC6156C543B433C313E813A222E088086222AB4AFA6");
-        Firmware.VerifyRuntime(Firmware.Live,Firmware.LiveHash);
-        var info=new ProcessStartInfo(runtime,Firmware.Quote(script)+" --refresh --retry") {
-          UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Core.Root
-        };
-        var process=Process.Start(info);
-        if(process==null)throw new InvalidOperationException("The firmware publisher check could not start.");
-        firmwareUpdate=process;
-        message.Text="Checking and testing eligible public releases. Installed versions remain available.";
-        await Task.Run(()=>process.WaitForExit());
-        int code=process.ExitCode;
-        process.Dispose();firmwareUpdate=null;
+        // Hold the verified inputs for the lifetime of the helper, including asynchronous startup.
+        int code;
+        using(var node=new FileStream(runtime,FileMode.Open,FileAccess.Read,FileShare.Read))
+        using(var helper=new FileStream(script,FileMode.Open,FileAccess.Read,FileShare.Read)){
+          Firmware.VerifyRuntime(runtime,"86FC4785327DB5F5C7558DC6156C543B433C313E813A222E088086222AB4AFA6");
+          Firmware.VerifyRuntime(Firmware.Live,Firmware.LiveHash);
+          FirmwareCatalog.VerifyHelper(script);
+          var info=new ProcessStartInfo(runtime,Firmware.Quote(script)+" --refresh --retry") {
+            UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Core.Root
+          };
+          using(var process=Process.Start(info)){
+            if(process==null)throw new InvalidOperationException("The firmware publisher check could not start.");
+            firmwareUpdate=process;
+            try {
+              message.Text="Checking and testing eligible public releases. Installed versions remain available.";
+              await Task.Run(()=>process.WaitForExit());
+              code=process.ExitCode;
+            } finally { firmwareUpdate=null; }
+          }
+        }
         if(IsDisposed||current!="Firmware")return;
         Navigate("Firmware");
         message.Text=code==0?"Publisher check finished. Review Firmware Updates.":"The check is already running or could not complete. See the compatibility guide.";

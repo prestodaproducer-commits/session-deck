@@ -20,6 +20,14 @@ namespace Sonus {
         try{act();}catch(Exception e) when(e is IOException||e is InvalidDataException){Assert(true,name);return;}
         throw new Exception(name);
       }
+      string changedHelper=Path.Combine(root,"FirmwareLibrary.mjs");
+      File.WriteAllText(changedHelper,"// synthetic input only");
+      Reject(()=>FirmwareCatalog.VerifyHelper(changedHelper),"reject a modified firmware helper before process creation");
+      using(var readLock=new FileStream(changedHelper,FileMode.Open,FileAccess.Read,FileShare.Read)){
+        Reject(()=>File.AppendAllText(changedHelper,"changed"),"Windows read lock prevents helper replacement by a writer");
+      }
+      File.AppendAllText(changedHelper,"after release");
+      Assert(File.ReadAllText(changedHelper).EndsWith("after release"),"helper can be maintained after the lock is released");
       var token=CancellationToken.None;
       var prefs=new Preferences();
       string fixture=typeof(DiscoveryTests).Assembly.Location;
@@ -68,6 +76,8 @@ namespace Sonus {
       string pref=Path.Combine(data,"preferences.json");
       Core.Save(prefs,pref);
       Assert(Migration.VersionOf(source,true)==0,"reject unofficial marker");
+      File.WriteAllText(marker,"Session Deck Beta 4 / 1.1.0-beta.4+public.1");
+      Assert(Migration.VersionOf(source,true)==4&&Migration.VersionOf(source,false)==0,"recognize a Beta 4 backup without starting a prior executable");
       File.WriteAllText(marker,"Session Deck Beta 3 / 1.1.0-beta.3+public.1");
       Assert(Migration.VersionOf(source,true)==3&&Migration.VersionOf(source,false)==0,"trusted backup supported, automatic discovery requires launcher");
       string state=Path.Combine(Dir(@"Previous\Data\Firmware\States\Snapshots"),"fixture.bin");

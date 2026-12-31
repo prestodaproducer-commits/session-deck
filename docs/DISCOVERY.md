@@ -1,4 +1,4 @@
-# Session Deck Beta 4 · Discovery and migration
+# Session Deck Beta 5 · Discovery and migration
 
 **[Join the Session Deck Facebook group](https://www.facebook.com/groups/1400693771946377)** to share music, setups and tutorials, ask questions or suggest a workflow. Use [GitHub Discussions](https://github.com/prestodaproducer-commits/session-deck/discussions) for technical help, modding and development.
 
@@ -18,11 +18,11 @@ Choose **Skip / open Home** to start making music. **Settings → Discovery & im
 
 ## Import an earlier public beta
 
-Quit all editions and FM-1. Keep an independent backup. The first normal launch offers detected public Beta 1, 2 or 3 data, newest first. Choose a source and confirm import or skip. To import later choose **Settings → Discovery & import → Import on next start**, quit and reopen. Choose folder also accepts a trusted backup of a public installation containing its original PublicPackage.txt and Data. An installation marker is not proof of origin. Never select untrusted data.
+Keep withdrawn releases closed. Never restore a quarantined file. Quit all editions and FM-1. Keep an independent backup. The first normal launch offers detected public Beta 1, 2, 3 or 4 data, newest first. Choose a source and confirm import or skip. To import later choose **Settings → Discovery & import → Import on next start**, quit and reopen. Choose folder also accepts a trusted backup of a public installation containing its original PublicPackage.txt and Data. An installation marker is not proof of origin. Never select untrusted data.
 
 Import replaces the destination as one data set. It does not merge two libraries. Settings, manual registrations, favorites, workspace files, projects, snapshots, kits, managed audio, FM-1 imports and virtual saves are staged locally. A consistent SQLite backup preserves supported schema 1 locations, tags, ratings, favorites and collections. External audio and projects remain where they are. Leave earlier installations in place. Matching paths within the old Data folder are adjusted in supported JSON documents. Check references, drivers and missing devices after import. Old binaries, logs and disposable caches are excluded. Allow room for a second copy of managed content.
 
-**Recovery.** Keep the inventory and result under **%LOCALAPPDATA%\SessionDeck-Beta4-Public\MigrationBackups**. Each attempt uses its own folder. The Data subfolder contains the pre-import destination when one existed. If validation fails, close the old app, check the reported item and retry or skip. If interrupted during the swap, reopen Beta 4 for recovery. To restore a prior destination, quit all instances, back up and rename the current Data, then copy the saved Data folder back beside build. Avoid combining databases or replacing individual SQLite files. For rollback open the original edition from Start. Keep backups private.
+**Recovery.** Keep the inventory and result under **%LOCALAPPDATA%\SessionDeck-Beta5-Public\MigrationBackups**. Each attempt uses its own folder. The Data subfolder contains the pre-import destination when one existed. If validation fails, close the old app, check the reported item and retry or skip. If interrupted during the swap, reopen Beta 5 for recovery. To restore a prior destination, quit all instances, back up and rename the current Data, then copy the saved Data folder back beside build. Avoid combining databases or replacing individual SQLite files. For rollback open the original edition from Start. Keep backups private.
 
 ## Discovery and migration development
 

@@ -38,7 +38,7 @@ Smoke.ps1 starts the actual EXE in handheld, discovery and Sample Lab test modes
 
 To open the interactive app, launch **out/build/DeckMod.exe** in your test profile. Keep its parent directory intact. The initial run uses the Preferences constructor in src/Core.cs. Saving writes out/Data/preferences.json. A minimal configuration example is an empty JSON object ({}). The supplied catalogs live in config. No configuration file is needed to start.
 
-**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. This is a database initialization and schema check, not the optional Beta 4 import. For compatible earlier public installations, see [discovery and migration](docs/DISCOVERY.md). Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
+**Sample Lab → Library** opens out/Data/SampleLab/library.sqlite. LibraryIndex.Open in src/LibraryIndex.cs creates schema 1 on a blank database, reuses version 1 and rejects unknown versions. This is a database initialization and schema check, not the optional Beta 5 import. For compatible earlier public installations, see [discovery and migration](docs/DISCOVERY.md). Select **Library locations → Add folder(s)**, choose your own disposable WAV copies and use **Refresh index**. Never ship Data. Back up projects, audio and personal settings separately before cleanup. Close the launcher before building again.
 
 ## Release and distribution
 
@@ -61,12 +61,12 @@ Try this example once on a fresh, disposable clone **before** creating out/dist.
 
 ~~~powershell
 $edits = @{
-  'src/BuildIdentity.cs' = @{'Session Deck Beta 4 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
+  'src/BuildIdentity.cs' = @{'Session Deck Beta 5 (Unofficial)'='Studio Test (Unofficial)'; 'Session Deck (Unofficial)'='Studio Test (Unofficial)'}
   'src/ConsoleDesign.cs' = @{'Color.FromArgb(237,96,0)'='Color.FromArgb(0,125,140)'}
   'src/Brand.cs' = @{'DrawRectangle(p,11,11,14,14)'='DrawEllipse(p,11,11,14,14)'}
-  'src/Launcher.cs' = @{'SessionDeck.ModBeta4'='StudioTest.ModBeta4'}
-  'build/ModPackage.txt' = @{'Session Deck Beta 4'='Studio Test Beta 4'}
-  'build/Setup.cs' = @{'SessionDeck.ModBeta4'='StudioTest.ModBeta4'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 4'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta4-Mod'='StudioTest-Beta4'}
+  'src/Launcher.cs' = @{'SessionDeck.ModBeta5'='StudioTest.ModBeta5'}
+  'build/ModPackage.txt' = @{'Session Deck Beta 5'='Studio Test Beta 5'}
+  'build/Setup.cs' = @{'SessionDeck.ModBeta5'='StudioTest.ModBeta5'; 'Install Session Deck with'='Install Studio Test with'; 'Session Deck Mod Beta 5'='Studio Test'; 'Unofficial local build'='Studio Test contributors'; 'SessionDeck-Beta5-Mod'='StudioTest-Beta5'}
 }
 foreach($file in $edits.Keys){
     $code = Get-Content -LiteralPath $file -Raw
