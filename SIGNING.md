@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Public beta downloads are suspended.** Microsoft Defender flagged the Beta 4 launcher during clean Windows 11 testing. The cause remains under investigation. Do not install or run Betas 1–4. No trusted signing arrangement has been approved.
+**Public beta downloads are suspended.** Microsoft Defender flagged the Beta 4 launcher during clean Windows 11 testing. The cause remains under investigation. Do not install or run Betas 1–4. We submitted an application to SignPath Foundation. Approval is pending. No trusted signing arrangement has been approved.
 
 Black Eclipse Software LLC maintains Session Deck. The repository owner [prestodaproducer-commits](https://github.com/prestodaproducer-commits) is responsible for release sources and review of outside contributions. A designated human signing approver and an independent security reviewer must be recorded before release. No signing authority is active. All contributors to the signing process must use multi-factor authentication for source control and signing.
 

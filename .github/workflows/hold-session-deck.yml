@@ -1,5 +1,9 @@
 name: Suspend Session Deck beta downloads
 on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 10 * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/hold-session-deck.yml']
@@ -7,7 +11,9 @@ permissions:
   contents: write
 jobs:
   suspend:
-    if: github.repository == 'prestodaproducer-commits/session-deck'
+    if: >-
+      github.repository == 'prestodaproducer-commits/session-deck' &&
+      (github.event_name != 'release' || github.event.release.id == 504177746 || github.event.release.id == 504124755 || github.event.release.id == 504103317)
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
