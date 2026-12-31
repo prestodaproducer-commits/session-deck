@@ -10,6 +10,8 @@ Thank you for your patience and support.
 
 — Black Eclipse Software LLC
 
+[Code signing policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md) · [Privacy policy](https://github.com/prestodaproducer-commits/session-deck/blob/main/SIGNING.md#privacy-policy)
+
 ---
 
 ![Session Deck • Home, plug-in discovery, FM-1 setup and Sample Lab • Black Eclipse Software LLC](https://prestodaproducer-commits.github.io/assets/branding/session-deck-readme.jpg)
@@ -65,13 +67,13 @@ Launch your independently installed tools, pin favorite projects and switch wind
 > 
 > You can restore SteamOS using Valve's official recovery tools, but restoring SteamOS may also erase your Windows installation and associated data.
 
-## Install the official version
+## Installation suspended
 
 Target hardware is Steam Deck LCD at 1280 × 800 with Windows 11 x64, working drivers, .NET Framework 4.8.x, desktop components and Windows SQLite. Check Windows eligibility and driver support before switching. The internal display is smaller than Microsoft's published requirement. Setup needs a writable user profile and about 10 MB plus space for downloads, projects, indexes and audio. Windows, licenses and accessories can cost extra.
 
 1. [Review prerequisites and backups](https://prestodaproducer-commits.github.io/install.html). If you already have compatible Windows, keep it. [Restore SteamOS](https://prestodaproducer-commits.github.io/manual.html#steamos) only after a verified backup.
 2. Installation is suspended. Keep all security protections enabled.
-3. Read the [MIT transition](TRANSITION.md). Run the verified setup from Installer. Start Session Deck Beta 4 (Public) and open Sample Lab → Library → Library locations. Setup supplies the interface, local catalogs, support libraries, documents and shortcuts. Supply your own audio, hosts and licenses.
+3. [Review licensing](TRANSITION.md) and wait for a qualified release before installation.
 
 ## Inside Session Deck
 
